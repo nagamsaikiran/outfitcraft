@@ -1,0 +1,39 @@
+# Everything Render needs. See "Deploy" in README.md.
+services:
+  - type: web
+    name: outfitcraft
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /api/health
+    buildFilter:
+      ignoredPaths:
+        - "**/*.md"
+        - docs/**
+        - timer/**
+        - api/tests/**
+    envVars:
+      # Render asks for these once, and api/.env.example explains them.
+      - key: WEB_ADDRESS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      # Render makes these up.
+      - key: WEB_PUSH_KEY
+        generateValue: true
+      - key: TIMER_SECRET
+        generateValue: true
