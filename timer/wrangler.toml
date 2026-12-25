@@ -1,0 +1,14 @@
+name = "outfitcraft-timer"
+main = "timer.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Created by the first deploy.
+[[kv_namespaces]]
+binding = "STORE"
+
+[vars]
+# The address of the app.
+API_ADDRESS = "https://outfitcraft.saikirannagam.com"
