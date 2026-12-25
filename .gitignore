@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.venv/
+
+# Build output and caches
+.next/
+/web/out/
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env*
+!.env.example
+
+# Editors and system files
+.vs/
+.vscode/
+.idea/
+.DS_Store
+
+# Local wardrobe data and downloaded models
+/api/data/
