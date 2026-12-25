@@ -1,0 +1,30 @@
+[project]
+name = "outfitcraft-api"
+version = "0.1.0"
+description = "API and outfit logic for OutfitCraft"
+requires-python = ">=3.13"
+dependencies = [
+    "argon2-cffi",
+    "fastapi",
+    "httpx2",
+    "numpy",
+    "onnx",
+    "onnxruntime",
+    "pillow",
+    "psycopg[binary]",
+    "python-multipart",
+    "pywebpush",
+    "sqlalchemy",
+    "tzdata",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
