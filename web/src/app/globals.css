@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-instrument-sans);
+  --color-page: #f7f6f3;
+  --color-tile: #ffffff;
+  --color-backdrop: #ebe8e2;
+  --color-ink: #1f1e1c;
+  --color-muted: #66625b;
+  --color-line: #dedad2;
+  --color-alert: #a3271f;
+}
+
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  .sheet[open] {
+    animation: slide-up 0.2s ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open] {
+      animation: none;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}

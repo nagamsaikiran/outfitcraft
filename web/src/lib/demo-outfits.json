@@ -1,0 +1,1973 @@
+{
+ "items": [
+  {
+   "name": "Blue shirt",
+   "category": "shirt",
+   "color": "light blue",
+   "pattern": "plain",
+   "occasions": [
+    "office"
+   ],
+   "warmth": "light",
+   "fit": "good",
+   "photo": "redrawn",
+   "price": null,
+   "id": "blue-shirt",
+   "in_laundry": false,
+   "has_redrawn": true,
+   "photo_url": "/demo/blue-shirt.webp"
+  },
+  {
+   "name": "White shirt",
+   "category": "shirt",
+   "color": "white",
+   "pattern": "plain",
+   "occasions": [
+    "office",
+    "festive"
+   ],
+   "warmth": "light",
+   "fit": "good",
+   "photo": "redrawn",
+   "price": null,
+   "id": "white-shirt",
+   "in_laundry": false,
+   "has_redrawn": true,
+   "photo_url": "/demo/white-shirt.webp"
+  },
+  {
+   "name": "Navy checked shirt",
+   "category": "shirt",
+   "color": "navy",
+   "pattern": "plain",
+   "occasions": [
+    "casual"
+   ],
+   "warmth": "light",
+   "fit": "good",
+   "photo": "redrawn",
+   "price": null,
+   "id": "navy-shirt",
+   "in_laundry": false,
+   "has_redrawn": true,
+   "photo_url": "/demo/navy-shirt.webp"
+  },
+  {
+   "name": "Flannel shirt",
+   "category": "shirt",
+   "color": "gray",
+   "pattern": "plain",
+   "occasions": [
+    "casual"
+   ],
+   "warmth": "medium",
+   "fit": "good",
+   "photo": "redrawn",
+   "price": null,
+   "id": "flannel-shirt",
+   "in_laundry": false,
+   "has_redrawn": true,
+   "photo_url": "/demo/flannel-shirt.webp"
+  },
+  {
+   "name": "Green sweater",
+   "category": "sweater",
+   "color": "green",
+   "pattern": "plain",
+   "occasions": [
+    "casual",
+    "office"
+   ],
+   "warmth": "warm",
+   "fit": "good",
+   "photo": "redrawn",
+   "price": null,
+   "id": "sweater",
+   "in_laundry": false,
+   "has_redrawn": true,
+   "photo_url": "/demo/sweater.webp"
+  },
+  {
+   "name": "Black jacket",
+   "category": "jacket",
+   "color": "black",
+   "pattern": "plain",
+   "occasions": [
+    "casual",
+    "office",
+    "festive"
+   ],
+   "warmth": "light",
+   "fit": "good",
+   "photo": "redrawn",
+   "price": null,
+   "id": "jacket",
+   "in_laundry": false,
+   "has_redrawn": true,
+   "photo_url": "/demo/jacket.webp"
+  },
+  {
+   "name": "Blue jeans",
+   "category": "jeans",
+   "color": "blue",
+   "pattern": "plain",
+   "occasions": [
+    "casual"
+   ],
+   "warmth": "light",
+   "fit": "good",
+   "photo": "redrawn",
+   "price": null,
+   "id": "jeans",
+   "in_laundry": false,
+   "has_redrawn": true,
+   "photo_url": "/demo/jeans.webp"
+  },
+  {
+   "name": "Navy trousers",
+   "category": "trousers",
+   "color": "navy",
+   "pattern": "plain",
+   "occasions": [
+    "casual",
+    "office",
+    "festive"
+   ],
+   "warmth": "light",
+   "fit": "good",
+   "photo": "redrawn",
+   "price": null,
+   "id": "trousers",
+   "in_laundry": false,
+   "has_redrawn": true,
+   "photo_url": "/demo/trousers.webp"
+  },
+  {
+   "name": "Black sneakers",
+   "category": "shoes",
+   "color": "black",
+   "pattern": "plain",
+   "occasions": [
+    "casual",
+    "office",
+    "festive"
+   ],
+   "warmth": "light",
+   "fit": "good",
+   "photo": "redrawn",
+   "price": null,
+   "id": "sneakers",
+   "in_laundry": false,
+   "has_redrawn": true,
+   "photo_url": "/demo/sneakers.webp"
+  }
+ ],
+ "suggestions": {
+  "casual": {
+   "warm": [
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 20.0,
+      "high": 25.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "navy-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "jeans",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "Navy goes well with blue."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "If the sleeves are long, fold them twice, to just below the elbow."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 20.0,
+      "high": 25.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "flannel-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "Gray goes well with navy."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "If the sleeves are long, fold them twice, to just below the elbow."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 20.0,
+      "high": 25.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "flannel-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "jeans",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "Gray goes well with blue."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "If the sleeves are long, fold them twice, to just below the elbow."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 20.0,
+      "high": 25.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "navy-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "If the sleeves are long, fold them twice, to just below the elbow."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    }
+   ],
+   "cool": [
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 12.0,
+      "high": 16.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "flannel-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "Gray goes well with navy."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 12.0,
+      "high": 16.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "flannel-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "jeans",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "Gray goes well with blue."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 12.0,
+      "high": 16.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "navy-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "jeans",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "Navy goes well with blue."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 12.0,
+      "high": 16.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "navy-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    }
+   ],
+   "cold": [
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 2.0,
+      "high": 7.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "flannel-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "sweater",
+       "item": "sweater",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It stays cold, so there is a sweater under the outer layer.",
+      "Gray goes well with navy."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "Keep the shirt collar inside the neck of the sweater."
+     ],
+     "also": [
+      "Innerwear",
+      "Warm socks",
+      "Gloves and a scarf"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 2.0,
+      "high": 7.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "flannel-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "sweater",
+       "item": "sweater",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "jeans",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It stays cold, so there is a sweater under the outer layer.",
+      "Gray goes well with blue."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "Keep the shirt collar inside the neck of the sweater."
+     ],
+     "also": [
+      "Innerwear",
+      "Warm socks",
+      "Gloves and a scarf"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 2.0,
+      "high": 7.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "navy-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "sweater",
+       "item": "sweater",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "jeans",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It stays cold, so there is a sweater under the outer layer.",
+      "Navy goes well with blue."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "Keep the shirt collar inside the neck of the sweater."
+     ],
+     "also": [
+      "Innerwear",
+      "Warm socks",
+      "Gloves and a scarf"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 2.0,
+      "high": 7.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "navy-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "sweater",
+       "item": "sweater",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It stays cold, so there is a sweater under the outer layer."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "Keep the shirt collar inside the neck of the sweater."
+     ],
+     "also": [
+      "Innerwear",
+      "Warm socks",
+      "Gloves and a scarf"
+     ]
+    }
+   ],
+   "rainy": [
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 10.0,
+      "high": 13.0,
+      "rain": 6.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "flannel-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "Gray goes well with navy."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks",
+      "Umbrella"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 10.0,
+      "high": 13.0,
+      "rain": 6.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "flannel-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "jeans",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "Gray goes well with blue."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks",
+      "Umbrella"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 10.0,
+      "high": 13.0,
+      "rain": 6.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "navy-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "jeans",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "Navy goes well with blue."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks",
+      "Umbrella"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "casual",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 10.0,
+      "high": 13.0,
+      "rain": 6.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "navy-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks",
+      "Umbrella"
+     ]
+    }
+   ]
+  },
+  "office": {
+   "warm": [
+    {
+     "day": "2027-01-04",
+     "occasion": "office",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 20.0,
+      "high": 25.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "blue-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "Light blue goes well with navy."
+     ],
+     "styling": [
+      "Tuck the shirt in and match your belt to your shoes."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "office",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 20.0,
+      "high": 25.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "white-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "White goes well with navy."
+     ],
+     "styling": [
+      "Tuck the shirt in and match your belt to your shoes."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    }
+   ],
+   "cool": [
+    {
+     "day": "2027-01-04",
+     "occasion": "office",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 12.0,
+      "high": 16.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "blue-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "Light blue goes well with navy."
+     ],
+     "styling": [
+      "Tuck the shirt in and match your belt to your shoes."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "office",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 12.0,
+      "high": 16.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "white-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "White goes well with navy."
+     ],
+     "styling": [
+      "Tuck the shirt in and match your belt to your shoes."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    }
+   ],
+   "cold": [
+    {
+     "day": "2027-01-04",
+     "occasion": "office",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 2.0,
+      "high": 7.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "blue-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "sweater",
+       "item": "sweater",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It stays cold, so there is a sweater under the outer layer.",
+      "Light blue goes well with navy."
+     ],
+     "styling": [
+      "Tuck the shirt in and match your belt to your shoes.",
+      "Keep the shirt collar inside the neck of the sweater."
+     ],
+     "also": [
+      "Innerwear",
+      "Warm socks",
+      "Gloves and a scarf"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "office",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 2.0,
+      "high": 7.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "white-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "sweater",
+       "item": "sweater",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It stays cold, so there is a sweater under the outer layer.",
+      "White goes well with navy."
+     ],
+     "styling": [
+      "Tuck the shirt in and match your belt to your shoes.",
+      "Keep the shirt collar inside the neck of the sweater."
+     ],
+     "also": [
+      "Innerwear",
+      "Warm socks",
+      "Gloves and a scarf"
+     ]
+    }
+   ],
+   "rainy": [
+    {
+     "day": "2027-01-04",
+     "occasion": "office",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 10.0,
+      "high": 13.0,
+      "rain": 6.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "blue-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "Light blue goes well with navy."
+     ],
+     "styling": [
+      "Tuck the shirt in and match your belt to your shoes."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks",
+      "Umbrella"
+     ]
+    },
+    {
+     "day": "2027-01-04",
+     "occasion": "office",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 10.0,
+      "high": 13.0,
+      "rain": 6.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "white-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "White goes well with navy."
+     ],
+     "styling": [
+      "Tuck the shirt in and match your belt to your shoes."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks",
+      "Umbrella"
+     ]
+    }
+   ]
+  },
+  "festive": {
+   "warm": [
+    {
+     "day": "2027-01-04",
+     "occasion": "festive",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 20.0,
+      "high": 25.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "white-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "White goes well with navy."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "If the sleeves are long, fold them twice, to just below the elbow."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    }
+   ],
+   "cool": [
+    {
+     "day": "2027-01-04",
+     "occasion": "festive",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 12.0,
+      "high": 16.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "white-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "White goes well with navy."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks"
+     ]
+    }
+   ],
+   "cold": [
+    {
+     "day": "2027-01-04",
+     "occasion": "festive",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 2.0,
+      "high": 7.0,
+      "rain": 0.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "white-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "sweater",
+       "item": "sweater",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It stays cold, so there is a sweater under the outer layer.",
+      "White goes well with navy."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open.",
+      "Keep the shirt collar inside the neck of the sweater."
+     ],
+     "also": [
+      "Innerwear",
+      "Warm socks",
+      "Gloves and a scarf"
+     ]
+    }
+   ],
+   "rainy": [
+    {
+     "day": "2027-01-04",
+     "occasion": "festive",
+     "worn": false,
+     "place": null,
+     "weather": {
+      "low": 10.0,
+      "high": 13.0,
+      "rain": 6.0,
+      "snow": 0.0
+     },
+     "pieces": [
+      {
+       "slot": "top",
+       "item": "white-shirt",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "jacket",
+       "item": "jacket",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "bottom",
+       "item": "trousers",
+       "carry": false,
+       "wash_first": false
+      },
+      {
+       "slot": "shoes",
+       "item": "sneakers",
+       "carry": false,
+       "wash_first": false
+      }
+     ],
+     "missing": [],
+     "reasons": [
+      "It is cool enough for a jacket all day.",
+      "White goes well with navy."
+     ],
+     "styling": [
+      "Leave the shirt untucked with the top button open."
+     ],
+     "also": [
+      "Innerwear",
+      "Socks",
+      "Umbrella"
+     ]
+    }
+   ]
+  }
+ },
+ "week": [
+  {
+   "day": "2027-01-04",
+   "occasion": "casual",
+   "worn": false,
+   "place": null,
+   "weather": {
+    "low": 12.0,
+    "high": 16.0,
+    "rain": 0.0,
+    "snow": 0.0
+   },
+   "pieces": [
+    {
+     "slot": "top",
+     "item": "flannel-shirt",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "jacket",
+     "item": "jacket",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "bottom",
+     "item": "trousers",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "shoes",
+     "item": "sneakers",
+     "carry": false,
+     "wash_first": false
+    }
+   ],
+   "missing": [],
+   "reasons": [
+    "It is cool enough for a jacket all day.",
+    "Gray goes well with navy."
+   ],
+   "styling": [
+    "Leave the shirt untucked with the top button open."
+   ],
+   "also": [
+    "Innerwear",
+    "Socks"
+   ]
+  },
+  {
+   "day": "2027-01-05",
+   "occasion": "office",
+   "worn": false,
+   "place": null,
+   "weather": {
+    "low": 10.0,
+    "high": 13.0,
+    "rain": 6.0,
+    "snow": 0.0
+   },
+   "pieces": [
+    {
+     "slot": "top",
+     "item": "blue-shirt",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "jacket",
+     "item": "jacket",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "bottom",
+     "item": "trousers",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "shoes",
+     "item": "sneakers",
+     "carry": false,
+     "wash_first": false
+    }
+   ],
+   "missing": [],
+   "reasons": [
+    "It is cool enough for a jacket all day.",
+    "Light blue goes well with navy."
+   ],
+   "styling": [
+    "Tuck the shirt in and match your belt to your shoes."
+   ],
+   "also": [
+    "Innerwear",
+    "Socks",
+    "Umbrella"
+   ]
+  },
+  {
+   "day": "2027-01-06",
+   "occasion": "office",
+   "worn": false,
+   "place": null,
+   "weather": {
+    "low": 12.0,
+    "high": 16.0,
+    "rain": 0.0,
+    "snow": 0.0
+   },
+   "pieces": [
+    {
+     "slot": "top",
+     "item": "white-shirt",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "jacket",
+     "item": "jacket",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "bottom",
+     "item": "trousers",
+     "carry": false,
+     "wash_first": true
+    },
+    {
+     "slot": "shoes",
+     "item": "sneakers",
+     "carry": false,
+     "wash_first": false
+    }
+   ],
+   "missing": [],
+   "reasons": [
+    "It is cool enough for a jacket all day.",
+    "White goes well with navy."
+   ],
+   "styling": [
+    "Tuck the shirt in and match your belt to your shoes."
+   ],
+   "also": [
+    "Innerwear",
+    "Socks"
+   ]
+  },
+  {
+   "day": "2027-01-07",
+   "occasion": "office",
+   "worn": false,
+   "place": null,
+   "weather": {
+    "low": 2.0,
+    "high": 7.0,
+    "rain": 0.0,
+    "snow": 0.0
+   },
+   "pieces": [
+    {
+     "slot": "top",
+     "item": "blue-shirt",
+     "carry": false,
+     "wash_first": true
+    },
+    {
+     "slot": "sweater",
+     "item": "sweater",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "jacket",
+     "item": "jacket",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "bottom",
+     "item": "trousers",
+     "carry": false,
+     "wash_first": true
+    },
+    {
+     "slot": "shoes",
+     "item": "sneakers",
+     "carry": false,
+     "wash_first": false
+    }
+   ],
+   "missing": [],
+   "reasons": [
+    "You have worn or skipped every other clean combination lately.",
+    "It stays cold, so there is a sweater under the outer layer.",
+    "Light blue goes well with navy."
+   ],
+   "styling": [
+    "Tuck the shirt in and match your belt to your shoes.",
+    "Keep the shirt collar inside the neck of the sweater."
+   ],
+   "also": [
+    "Innerwear",
+    "Warm socks",
+    "Gloves and a scarf"
+   ]
+  },
+  {
+   "day": "2027-01-08",
+   "occasion": "casual",
+   "worn": false,
+   "place": null,
+   "weather": {
+    "low": 2.0,
+    "high": 7.0,
+    "rain": 0.0,
+    "snow": 0.0
+   },
+   "pieces": [
+    {
+     "slot": "top",
+     "item": "navy-shirt",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "sweater",
+     "item": "sweater",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "jacket",
+     "item": "jacket",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "bottom",
+     "item": "jeans",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "shoes",
+     "item": "sneakers",
+     "carry": false,
+     "wash_first": false
+    }
+   ],
+   "missing": [],
+   "reasons": [
+    "It stays cold, so there is a sweater under the outer layer.",
+    "Navy goes well with blue."
+   ],
+   "styling": [
+    "Leave the shirt untucked with the top button open.",
+    "Keep the shirt collar inside the neck of the sweater."
+   ],
+   "also": [
+    "Innerwear",
+    "Warm socks",
+    "Gloves and a scarf"
+   ]
+  },
+  {
+   "day": "2027-01-09",
+   "occasion": "casual",
+   "worn": false,
+   "place": null,
+   "weather": {
+    "low": 12.0,
+    "high": 16.0,
+    "rain": 0.0,
+    "snow": 0.0
+   },
+   "pieces": [
+    {
+     "slot": "top",
+     "item": "flannel-shirt",
+     "carry": false,
+     "wash_first": true
+    },
+    {
+     "slot": "jacket",
+     "item": "jacket",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "bottom",
+     "item": "jeans",
+     "carry": false,
+     "wash_first": false
+    },
+    {
+     "slot": "shoes",
+     "item": "sneakers",
+     "carry": false,
+     "wash_first": false
+    }
+   ],
+   "missing": [],
+   "reasons": [
+    "It is cool enough for a jacket all day.",
+    "Gray goes well with blue."
+   ],
+   "styling": [
+    "Leave the shirt untucked with the top button open."
+   ],
+   "also": [
+    "Innerwear",
+    "Socks"
+   ]
+  },
+  {
+   "day": "2027-01-10",
+   "occasion": "casual",
+   "worn": false,
+   "place": null,
+   "weather": {
+    "low": 20.0,
+    "high": 25.0,
+    "rain": 0.0,
+    "snow": 0.0
+   },
+   "pieces": [
+    {
+     "slot": "top",
+     "item": "navy-shirt",
+     "carry": false,
+     "wash_first": true
+    },
+    {
+     "slot": "bottom",
+     "item": "trousers",
+     "carry": false,
+     "wash_first": true
+    },
+    {
+     "slot": "shoes",
+     "item": "sneakers",
+     "carry": false,
+     "wash_first": false
+    }
+   ],
+   "missing": [],
+   "reasons": [],
+   "styling": [
+    "Leave the shirt untucked with the top button open.",
+    "If the sleeves are long, fold them twice, to just below the elbow."
+   ],
+   "also": [
+    "Innerwear",
+    "Socks"
+   ]
+  }
+ ]
+}
