@@ -1,4 +1,4 @@
-import type { Item, Occasion } from "./items";
+import { COLORS, type Item, itemTitle, type Occasion } from "./items";
 
 export const WEEKS_URL = "/api/weeks/";
 
@@ -15,7 +15,12 @@ export type Weather = {
   snow: number;
 };
 
-export type BoardPiece = { slot: Slot; item: Item };
+export type BoardPiece = {
+  slot: Slot;
+  item: Item;
+  /** True for a jacket that is only worn until its owner is inside. */
+  outside?: boolean;
+};
 
 export type Piece = BoardPiece & {
   carry: boolean;
@@ -30,12 +35,18 @@ export type Outfit = {
   worn: boolean;
   place: string | null;
   weather: Weather | null;
+  for_weather: boolean;
   pieces: Piece[];
   missing: Slot[];
   reasons: string[];
   styling: string[];
   also: string[];
 };
+
+/** Leaves out the jacket for outside, which would cover the rest. */
+export function withoutJacket<T extends BoardPiece>(pieces: T[]): T[] {
+  return pieces.filter(({ outside }) => !outside);
+}
 
 /** Returns a local calendar date such as 2026-12-29. */
 export function dayFromToday(offset: number, now = new Date()): string {
@@ -54,6 +65,19 @@ export function formatDay(
 ): string {
   // Noon keeps the date the same in every time zone.
   return new Date(`${day}T12:00`).toLocaleDateString(undefined, options);
+}
+
+/** Names an outfit after its main clothes: "Blue shirt and navy trousers". */
+export function outfitTitle(pieces: BoardPiece[]): string {
+  const [first = "", second] = pieces
+    .filter(({ slot }) => LOOK_SLOTS.includes(slot))
+    .map(({ item }) => itemTitle(item));
+  if (!second) return first;
+  // A color loses its capital, but a brand keeps it.
+  const isColor = second.split(" ")[0].toLowerCase() in COLORS;
+  return `${first} and ${
+    isColor ? second.charAt(0).toLowerCase() + second.slice(1) : second
+  }`;
 }
 
 /** Lists what to wash, under the first day that needs it. */

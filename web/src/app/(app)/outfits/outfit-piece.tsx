@@ -14,6 +14,8 @@ type OutfitPieceProps = {
   busy: boolean;
   onSwap: (itemId: string) => void;
   onMisfit: (fit: Fit) => void;
+  /** Only for pieces an outfit can do without. */
+  onTakeOff?: () => void;
 };
 
 export function OutfitPiece({
@@ -23,6 +25,7 @@ export function OutfitPiece({
   busy,
   onSwap,
   onMisfit,
+  onTakeOff,
 }: OutfitPieceProps) {
   const [open, setOpen] = useState(false);
 
@@ -36,7 +39,11 @@ export function OutfitPiece({
         </div>
         <div className="grow">
           <p className="font-medium">{itemTitle(piece.item)}</p>
-          {piece.carry && <p className="text-muted">Carry it</p>}
+          {piece.outside && (
+            <p className="text-muted">
+              {piece.carry ? "Carry it" : "For outside"}
+            </p>
+          )}
           {piece.wash_first && <p className="text-alert">Wash first</p>}
         </div>
         {setAside ? (
@@ -65,6 +72,15 @@ export function OutfitPiece({
               }}
             />
           )}
+          {!worn && onTakeOff && (
+            <button
+              type="button"
+              onClick={onTakeOff}
+              className="mt-3 text-sm underline"
+            >
+              Leave it out
+            </button>
+          )}
           <p className="mt-3 flex flex-wrap gap-x-4 text-sm text-muted">
             {!worn && "Doesn't fit?"}
             {(["tight", "loose"] as const).map((fit) => (
@@ -83,6 +99,31 @@ export function OutfitPiece({
           </p>
         </>
       )}
+    </li>
+  );
+}
+
+type AddJacketProps = {
+  optionsUrl: string;
+  busy: boolean;
+  onAdd: (itemId: string) => void;
+};
+
+/** Offers a jacket as part of the look, such as a blazer. */
+export function AddJacket({ optionsUrl, busy, onAdd }: AddJacketProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li className="py-3 text-sm">
+      <button
+        type="button"
+        disabled={busy}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="py-2 underline"
+      >
+        {open ? "Close" : "Add a jacket to the look"}
+      </button>
+      {open && <SwapOptions url={optionsUrl} onChoose={onAdd} />}
     </li>
   );
 }

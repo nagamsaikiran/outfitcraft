@@ -23,15 +23,19 @@ export async function fetchJson<T>(url: string): Promise<T> {
   return (await request(url)).json();
 }
 
-export async function addItem(photo: Blob): Promise<Item> {
+export async function sendPhoto(
+  url: string,
+  photo: Blob,
+  method: "POST" | "PUT" = "POST",
+): Promise<void> {
   const body = new FormData();
   body.append("photo", photo, "photo.jpg");
-  return (await request(ITEMS_URL, { method: "POST", body })).json();
+  await request(url, { method, body });
 }
 
 /** Sends a change and returns the updated record. */
 export async function sendJson<T>(
-  method: "POST" | "PUT",
+  method: "POST" | "PUT" | "DELETE",
   url: string,
   body?: unknown,
 ): Promise<T> {

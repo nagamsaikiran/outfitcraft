@@ -6,18 +6,11 @@ import { Choice } from "@/components/choice";
 import { fetchJson, sendJson } from "@/lib/api";
 import {
   hasNotifications,
-  notificationSupport,
   type Reminder,
   REMINDER_URL,
   turnOffNotifications,
   turnOnNotifications,
 } from "@/lib/reminder";
-
-const NOT_SUPPORTED = {
-  "needs-home-screen":
-    "On an iPhone, first tap Share, then Add to Home Screen. Open the app from there and come back to this setting.",
-  no: "This browser cannot show notifications.",
-};
 
 export function MorningReminder() {
   const { data: reminder, mutate } = useSWR<Reminder>(REMINDER_URL, fetchJson);
@@ -55,16 +48,11 @@ export function MorningReminder() {
   }
 
   async function toggleNotifications() {
-    const support = notificationSupport();
-    if (support !== "yes") {
-      setStatus(NOT_SUPPORTED[support]);
-    } else if (!reminder!.push_key) {
-      setStatus("Notifications are not set up yet. The README explains how.");
-    } else if (notifies) {
+    if (notifies) {
       await run(turnOffNotifications);
     } else {
       await run(async () => {
-        await turnOnNotifications(reminder!.push_key!);
+        await turnOnNotifications(reminder!.push_key);
         await store({});
       });
     }

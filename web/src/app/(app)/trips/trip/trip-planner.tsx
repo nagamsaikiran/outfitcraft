@@ -9,11 +9,17 @@ import { Field, Fields } from "@/components/field";
 import { Gallery, GalleryItem } from "@/components/gallery";
 import { ItemPhoto } from "@/components/item-photo";
 import { WeatherSource } from "@/components/notes";
-import { OutfitBoard } from "@/components/outfit-board";
+import { OutfitOnMe } from "@/components/outfit-on-me";
 import { deleteRecord, fetchJson, sendJson } from "@/lib/api";
 import { itemTitle, type Occasion, OCCASIONS } from "@/lib/items";
 import { describeWeather, formatDay } from "@/lib/outfits";
-import { type TripDay, type TripPlan, TRIPS_URL } from "@/lib/trips";
+import {
+  shortName,
+  type TripDay,
+  type TripPlan,
+  TRIPS_URL,
+  tripTitle,
+} from "@/lib/trips";
 
 export function TripPlanner({ id }: { id: string }) {
   const router = useRouter();
@@ -71,11 +77,14 @@ export function TripPlanner({ id }: { id: string }) {
         Back to trips
       </Link>
       <h1 className="mt-2 text-xl font-semibold tracking-tight sm:mt-4 sm:text-2xl">
-        {trip.place}
+        {tripTitle(trip.stops)}
       </h1>
       <p className="mt-1 text-sm text-muted sm:text-base">
-        {formatDay(trip.first_day, { month: "long", day: "numeric" })} to{" "}
-        {formatDay(trip.last_day, { month: "long", day: "numeric" })}
+        {formatDay(trip.stops[0].first_day, { month: "long", day: "numeric" })}{" "}
+        to {formatDay(trip.last_day, { month: "long", day: "numeric" })}
+        <Link href={`/trips/edit?id=${id}`} className="ml-3 underline">
+          Change
+        </Link>
       </p>
       {failed && (
         <p role="alert" className="mt-3 text-sm text-alert">
@@ -131,7 +140,7 @@ export function TripPlanner({ id }: { id: string }) {
           <Gallery>
             {trip.days.map((day) => (
               <GalleryItem key={day.day}>
-                <OutfitBoard pieces={day.pieces} />
+                <OutfitOnMe pieces={day.pieces} />
                 <DaySummary
                   day={day}
                   onOccasion={(occasion) => save({ day: { ...day, occasion } })}
@@ -199,7 +208,9 @@ function DaySummary({
 
   return (
     <div className="mt-2 text-sm">
-      <p className="font-medium">{date}</p>
+      <p className="font-medium">
+        {date}, {shortName(day.place)}
+      </p>
       {day.weather && (
         <p className="text-muted">
           {day.weather_is_estimate && "Last year: "}

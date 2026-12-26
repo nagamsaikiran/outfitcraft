@@ -12,9 +12,17 @@ import {
   ITEMS_URL,
   redrawItem,
   setInLaundry,
+  updateItem,
 } from "@/lib/api";
 import { type Item, itemTitle } from "@/lib/items";
 import { useRefresh } from "@/lib/use-refresh";
+
+const PROBLEMS = {
+  screenshot:
+    "This looks like a screenshot. The photo itself would give a better shop picture.",
+  small:
+    "The clothing is small in this photo. A photo from closer by would give a better shop picture.",
+};
 
 export function ItemDetails({ id }: { id: string }) {
   const router = useRouter();
@@ -23,9 +31,12 @@ export function ItemDetails({ id }: { id: string }) {
     data: item,
     error,
     mutate,
-  } = useSWR<Item>(`${ITEMS_URL}/${id}`, fetchJson);
+  } = useSWR<Item>(`${ITEMS_URL}/${id}`, fetchJson, {
+    // A new shop picture appears by itself.
+    refreshInterval: (current) => (current?.picture_due ? 5000 : 0),
+  });
+  const { data: items = [] } = useSWR<Item[]>(ITEMS_URL, fetchJson);
   const [confirming, setConfirming] = useState(false);
-  const [redrawing, setRedrawing] = useState(false);
   const [failure, setFailure] = useState<string>();
 
   if (error && !item) return <p role="alert">{error.message}</p>;
@@ -43,15 +54,26 @@ export function ItemDetails({ id }: { id: string }) {
   }
 
   async function redraw() {
-    setRedrawing(true);
     try {
       await mutate(redrawItem(id), { revalidate: false });
       setFailure(undefined);
     } catch (error) {
       setFailure(error instanceof Error ? error.message : "Please try again.");
     }
-    setRedrawing(false);
     void refresh();
+  }
+
+  const next = items.find((other) => other.needs_check && other.id !== id);
+
+  async function confirmDetails() {
+    try {
+      await mutate(updateItem(item!), { revalidate: false });
+    } catch {
+      setFailure("That was not saved. Please try again.");
+      return;
+    }
+    void refresh();
+    if (next) router.replace(`/wardrobe/item?id=${next.id}`);
   }
 
   async function toggleLaundry(inLaundry: boolean) {
@@ -88,11 +110,11 @@ export function ItemDetails({ id }: { id: string }) {
               </button>
               <button
                 type="button"
-                disabled={redrawing}
+                disabled={item.picture_due}
                 onClick={redraw}
                 className="rounded-md border border-line bg-tile px-3 py-2.5"
               >
-                {redrawing
+                {item.picture_due
                   ? "Making the picture…"
                   : item.has_redrawn
                     ? "Redo the shop picture"
@@ -100,6 +122,11 @@ export function ItemDetails({ id }: { id: string }) {
               </button>
             </div>
           </div>
+          {item.photo_problem && (
+            <p className="mt-3 text-sm text-muted">
+              {PROBLEMS[item.photo_problem]}
+            </p>
+          )}
           {failure && (
             <p role="alert" className="mt-3 text-sm text-alert">
               {failure}
@@ -107,7 +134,20 @@ export function ItemDetails({ id }: { id: string }) {
           )}
         </div>
         <div>
+          {item.needs_check && (
+            <div className="mb-3 flex items-center justify-between gap-4 text-sm">
+              <p className="text-muted">Some of this may be wrong.</p>
+              <button
+                type="button"
+                onClick={confirmDetails}
+                className="shrink-0 rounded-md bg-ink px-4 py-2 font-medium text-page"
+              >
+                {next ? "Looks right, next" : "Looks right"}
+              </button>
+            </div>
+          )}
           <ItemForm
+            key={id}
             item={item}
             onChange={(changed) => {
               void mutate(changed, { revalidate: false });

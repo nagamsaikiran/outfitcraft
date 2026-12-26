@@ -40,21 +40,27 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1.5 pl-5">
           <li>Render runs the app.</li>
           <li>Neon stores your account and the details of your clothes.</li>
-          <li>Open-Meteo gets your chosen location, for the forecast.</li>
           <li>
-            Cloudflare stores your photos. Its AI models get photos of clothes,
-            to fill in their details and turn them into shop-style pictures, and
-            the sentence you write to describe a trip. It also keeps the picture
-            of the morning message for a week.
+            Open-Meteo gets the places you choose, for the forecast, and what
+            you type when you search for a small place.
+          </li>
+          <li>
+            Cloudflare stores your photos, with the photo of yourself if you add
+            one to try clothes on. Its AI models get photos of clothes, to fill
+            in their details and turn them into shop-style pictures, the photo
+            of yourself when you try on an outfit, and the sentence you write to
+            describe a trip. It also keeps the picture of the morning message
+            for a week.
           </li>
           <li>
             Brevo gets your email address, to send your invitation and password
             links. If you ask for the morning email, it also gets the outfit of
-            the day. It records when links in its emails are opened.
+            the day. If you ask for an email about new photos, it gets how many
+            were added. It records when links in its emails are opened.
           </li>
           <li>
-            Your browser&apos;s notification service delivers the morning
-            notification, which is encrypted on the way.
+            Your browser&apos;s notification service delivers notifications,
+            which are encrypted on the way.
           </li>
         </ul>
       </Section>

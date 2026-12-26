@@ -7,6 +7,7 @@ export type Preferences = {
   office_days: number[];
   repeat_after_days: number;
   folds_sleeves: boolean;
+  for_weather: boolean;
 };
 
 export type Place = { name: string; latitude: number; longitude: number };

@@ -5,6 +5,7 @@
    "category": "shirt",
    "color": "light blue",
    "pattern": "plain",
+   "details": null,
    "occasions": [
     "office"
    ],
@@ -15,13 +16,18 @@
    "id": "blue-shirt",
    "in_laundry": false,
    "has_redrawn": true,
-   "photo_url": "/demo/blue-shirt.webp"
+   "picture_due": false,
+   "needs_check": false,
+   "photo_problem": null,
+   "photo_url": "/demo/blue-shirt.webp",
+   "folded_url": "/demo/blue-shirt-folded.webp"
   },
   {
    "name": "White shirt",
    "category": "shirt",
    "color": "white",
    "pattern": "plain",
+   "details": null,
    "occasions": [
     "office",
     "festive"
@@ -33,13 +39,18 @@
    "id": "white-shirt",
    "in_laundry": false,
    "has_redrawn": true,
-   "photo_url": "/demo/white-shirt.webp"
+   "picture_due": false,
+   "needs_check": false,
+   "photo_problem": null,
+   "photo_url": "/demo/white-shirt.webp",
+   "folded_url": "/demo/white-shirt-folded.webp"
   },
   {
    "name": "Navy checked shirt",
    "category": "shirt",
    "color": "navy",
    "pattern": "plain",
+   "details": null,
    "occasions": [
     "casual"
    ],
@@ -50,13 +61,18 @@
    "id": "navy-shirt",
    "in_laundry": false,
    "has_redrawn": true,
-   "photo_url": "/demo/navy-shirt.webp"
+   "picture_due": false,
+   "needs_check": false,
+   "photo_problem": null,
+   "photo_url": "/demo/navy-shirt.webp",
+   "folded_url": "/demo/navy-shirt-folded.webp"
   },
   {
    "name": "Flannel shirt",
    "category": "shirt",
    "color": "gray",
    "pattern": "plain",
+   "details": null,
    "occasions": [
     "casual"
    ],
@@ -67,13 +83,18 @@
    "id": "flannel-shirt",
    "in_laundry": false,
    "has_redrawn": true,
-   "photo_url": "/demo/flannel-shirt.webp"
+   "picture_due": false,
+   "needs_check": false,
+   "photo_problem": null,
+   "photo_url": "/demo/flannel-shirt.webp",
+   "folded_url": "/demo/flannel-shirt-folded.webp"
   },
   {
    "name": "Green sweater",
    "category": "sweater",
    "color": "green",
    "pattern": "plain",
+   "details": null,
    "occasions": [
     "casual",
     "office"
@@ -85,13 +106,18 @@
    "id": "sweater",
    "in_laundry": false,
    "has_redrawn": true,
-   "photo_url": "/demo/sweater.webp"
+   "picture_due": false,
+   "needs_check": false,
+   "photo_problem": null,
+   "photo_url": "/demo/sweater.webp",
+   "folded_url": "/demo/sweater-folded.webp"
   },
   {
    "name": "Black jacket",
    "category": "jacket",
    "color": "black",
    "pattern": "plain",
+   "details": null,
    "occasions": [
     "casual",
     "office",
@@ -104,13 +130,18 @@
    "id": "jacket",
    "in_laundry": false,
    "has_redrawn": true,
-   "photo_url": "/demo/jacket.webp"
+   "picture_due": false,
+   "needs_check": false,
+   "photo_problem": null,
+   "photo_url": "/demo/jacket.webp",
+   "folded_url": "/demo/jacket-folded.webp"
   },
   {
    "name": "Blue jeans",
    "category": "jeans",
    "color": "blue",
    "pattern": "plain",
+   "details": null,
    "occasions": [
     "casual"
    ],
@@ -121,13 +152,18 @@
    "id": "jeans",
    "in_laundry": false,
    "has_redrawn": true,
-   "photo_url": "/demo/jeans.webp"
+   "picture_due": false,
+   "needs_check": false,
+   "photo_problem": null,
+   "photo_url": "/demo/jeans.webp",
+   "folded_url": "/demo/jeans-folded.webp"
   },
   {
    "name": "Navy trousers",
    "category": "trousers",
    "color": "navy",
    "pattern": "plain",
+   "details": null,
    "occasions": [
     "casual",
     "office",
@@ -140,13 +176,18 @@
    "id": "trousers",
    "in_laundry": false,
    "has_redrawn": true,
-   "photo_url": "/demo/trousers.webp"
+   "picture_due": false,
+   "needs_check": false,
+   "photo_problem": null,
+   "photo_url": "/demo/trousers.webp",
+   "folded_url": "/demo/trousers-folded.webp"
   },
   {
    "name": "Black sneakers",
    "category": "shoes",
    "color": "black",
    "pattern": "plain",
+   "details": null,
    "occasions": [
     "casual",
     "office",
@@ -159,7 +200,11 @@
    "id": "sneakers",
    "in_laundry": false,
    "has_redrawn": true,
-   "photo_url": "/demo/sneakers.webp"
+   "picture_due": false,
+   "needs_check": false,
+   "photo_problem": null,
+   "photo_url": "/demo/sneakers.webp",
+   "folded_url": "/demo/sneakers-folded.webp"
   }
  ],
  "suggestions": {
@@ -176,22 +221,26 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "navy-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "jeans",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -220,22 +269,26 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "flannel-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -264,22 +317,26 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "flannel-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "jeans",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -308,22 +365,26 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "navy-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -352,28 +413,33 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "flannel-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -402,28 +468,33 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "flannel-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "jeans",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -452,28 +523,33 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "navy-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "jeans",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -502,28 +578,33 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "navy-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -553,34 +634,40 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "flannel-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "sweater",
        "item": "sweater",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -611,34 +698,40 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "flannel-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "sweater",
        "item": "sweater",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "jeans",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -669,34 +762,40 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "navy-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "sweater",
        "item": "sweater",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "jeans",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -727,34 +826,40 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "navy-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "sweater",
        "item": "sweater",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -786,28 +891,33 @@
       "rain": 6.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "flannel-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -837,28 +947,33 @@
       "rain": 6.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "flannel-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "jeans",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -888,28 +1003,33 @@
       "rain": 6.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "navy-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "jeans",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -939,28 +1059,33 @@
       "rain": 6.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "navy-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -993,22 +1118,26 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "blue-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1036,22 +1165,26 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "white-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1081,28 +1214,33 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "blue-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1131,28 +1269,33 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "white-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1183,34 +1326,40 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "blue-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "sweater",
        "item": "sweater",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1241,34 +1390,40 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "white-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "sweater",
        "item": "sweater",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1301,28 +1456,33 @@
       "rain": 6.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "blue-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1352,28 +1512,33 @@
       "rain": 6.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "white-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1407,22 +1572,26 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "white-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1453,28 +1622,33 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "white-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1505,34 +1679,40 @@
       "rain": 0.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "white-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "sweater",
        "item": "sweater",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1565,28 +1745,33 @@
       "rain": 6.0,
       "snow": 0.0
      },
+     "for_weather": true,
      "pieces": [
       {
        "slot": "top",
        "item": "white-shirt",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "jacket",
        "item": "jacket",
+       "outside": true,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "bottom",
        "item": "trousers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       },
       {
        "slot": "shoes",
        "item": "sneakers",
+       "outside": false,
        "carry": false,
        "wash_first": false
       }
@@ -1620,28 +1805,33 @@
     "rain": 0.0,
     "snow": 0.0
    },
+   "for_weather": true,
    "pieces": [
     {
      "slot": "top",
      "item": "flannel-shirt",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "jacket",
      "item": "jacket",
+     "outside": true,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "bottom",
      "item": "trousers",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "shoes",
      "item": "sneakers",
+     "outside": false,
      "carry": false,
      "wash_first": false
     }
@@ -1670,28 +1860,33 @@
     "rain": 6.0,
     "snow": 0.0
    },
+   "for_weather": true,
    "pieces": [
     {
      "slot": "top",
      "item": "blue-shirt",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "jacket",
      "item": "jacket",
+     "outside": true,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "bottom",
      "item": "trousers",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "shoes",
      "item": "sneakers",
+     "outside": false,
      "carry": false,
      "wash_first": false
     }
@@ -1721,28 +1916,33 @@
     "rain": 0.0,
     "snow": 0.0
    },
+   "for_weather": true,
    "pieces": [
     {
      "slot": "top",
      "item": "white-shirt",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "jacket",
      "item": "jacket",
+     "outside": true,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "bottom",
      "item": "trousers",
+     "outside": false,
      "carry": false,
      "wash_first": true
     },
     {
      "slot": "shoes",
      "item": "sneakers",
+     "outside": false,
      "carry": false,
      "wash_first": false
     }
@@ -1771,34 +1971,40 @@
     "rain": 0.0,
     "snow": 0.0
    },
+   "for_weather": true,
    "pieces": [
     {
      "slot": "top",
      "item": "blue-shirt",
+     "outside": false,
      "carry": false,
      "wash_first": true
     },
     {
      "slot": "sweater",
      "item": "sweater",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "jacket",
      "item": "jacket",
+     "outside": true,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "bottom",
      "item": "trousers",
+     "outside": false,
      "carry": false,
      "wash_first": true
     },
     {
      "slot": "shoes",
      "item": "sneakers",
+     "outside": false,
      "carry": false,
      "wash_first": false
     }
@@ -1830,34 +2036,40 @@
     "rain": 0.0,
     "snow": 0.0
    },
+   "for_weather": true,
    "pieces": [
     {
      "slot": "top",
      "item": "navy-shirt",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "sweater",
      "item": "sweater",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "jacket",
      "item": "jacket",
+     "outside": true,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "bottom",
      "item": "jeans",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "shoes",
      "item": "sneakers",
+     "outside": false,
      "carry": false,
      "wash_first": false
     }
@@ -1888,28 +2100,33 @@
     "rain": 0.0,
     "snow": 0.0
    },
+   "for_weather": true,
    "pieces": [
     {
      "slot": "top",
      "item": "flannel-shirt",
+     "outside": false,
      "carry": false,
      "wash_first": true
     },
     {
      "slot": "jacket",
      "item": "jacket",
+     "outside": true,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "bottom",
      "item": "jeans",
+     "outside": false,
      "carry": false,
      "wash_first": false
     },
     {
      "slot": "shoes",
      "item": "sneakers",
+     "outside": false,
      "carry": false,
      "wash_first": false
     }
@@ -1938,22 +2155,26 @@
     "rain": 0.0,
     "snow": 0.0
    },
+   "for_weather": true,
    "pieces": [
     {
      "slot": "top",
      "item": "navy-shirt",
+     "outside": false,
      "carry": false,
      "wash_first": true
     },
     {
      "slot": "bottom",
      "item": "trousers",
+     "outside": false,
      "carry": false,
      "wash_first": true
     },
     {
      "slot": "shoes",
      "item": "sneakers",
+     "outside": false,
      "carry": false,
      "wash_first": false
     }

@@ -6,11 +6,12 @@ import {
   CATEGORIES,
   COLORS,
   type Color,
+  DETAILS,
   type Fit,
   FIT_LABELS,
+  HAS_DETAILS,
   type Item,
   OCCASIONS,
-  type Occasion,
   PATTERNS,
   WARMTHS,
 } from "@/lib/items";
@@ -26,12 +27,16 @@ const PHOTO_LABELS = {
 type ItemFormProps = {
   item: Item;
   onChange: (item: Item) => void;
-  /** Called once the item has been given another type. */
-  onTyped?: () => void;
 };
 
+function toggled<T>(chosen: T[], option: T): T[] {
+  return chosen.includes(option)
+    ? chosen.filter((other) => other !== option)
+    : [...chosen, option];
+}
+
 /** Edits an item. Every change is saved as it is made. */
-export function ItemForm({ item, onChange, onTyped }: ItemFormProps) {
+export function ItemForm({ item, onChange }: ItemFormProps) {
   const [error, setError] = useState<string>();
   const [name, setName] = useState(item.name);
   const [price, setPrice] = useState(item.price?.toString() ?? "");
@@ -47,7 +52,6 @@ export function ItemForm({ item, onChange, onTyped }: ItemFormProps) {
       // A slow reply must not undo a change made after it was sent.
       if (thisSave === latestSave.current) onChange(saved);
       setError(undefined);
-      if (saved.category !== item.category) onTyped?.();
     } catch {
       onChange(item);
       setError("That change was not saved. Please try again.");
@@ -57,13 +61,6 @@ export function ItemForm({ item, onChange, onTyped }: ItemFormProps) {
   function savePrice() {
     const amount = price.trim() === "" ? null : Number(price);
     if (amount !== item.price) void save({ price: amount });
-  }
-
-  function toggle(occasion: Occasion) {
-    const occasions = item.occasions.includes(occasion)
-      ? item.occasions.filter((other) => other !== occasion)
-      : [...item.occasions, occasion];
-    void save({ occasions });
   }
 
   return (
@@ -116,6 +113,27 @@ export function ItemForm({ item, onChange, onTyped }: ItemFormProps) {
           </div>
         </Field>
 
+        {item.category && HAS_DETAILS.includes(item.category) && (
+          <Field
+            label="Details"
+            value={item.details?.join(", ") || "None"}
+            help="The shop picture keeps these and adds nothing else."
+          >
+            <div className="flex flex-wrap gap-2">
+              {DETAILS.map((detail) => (
+                <Choice
+                  key={detail}
+                  label={detail}
+                  selected={item.details?.includes(detail) ?? false}
+                  onSelect={() =>
+                    save({ details: toggled(item.details ?? [], detail) })
+                  }
+                />
+              ))}
+            </div>
+          </Field>
+        )}
+
         <Field
           label="Wear it for"
           value={item.occasions.join(", ") || "Choose"}
@@ -126,7 +144,9 @@ export function ItemForm({ item, onChange, onTyped }: ItemFormProps) {
                 key={occasion}
                 label={occasion}
                 selected={item.occasions.includes(occasion)}
-                onSelect={() => toggle(occasion)}
+                onSelect={() =>
+                  save({ occasions: toggled(item.occasions, occasion) })
+                }
               />
             ))}
           </div>

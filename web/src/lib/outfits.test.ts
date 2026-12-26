@@ -1,9 +1,12 @@
 import { expect, test } from "vitest";
 import type { Item } from "./items";
 import {
+  type BoardPiece,
   dayFromToday,
   describeWeather,
   type Outfit,
+  outfitTitle,
+  type Slot,
   washingByDay,
 } from "./outfits";
 
@@ -43,4 +46,18 @@ test("each piece is washed once, before the first day that needs it", () => {
     ["2026-12-29", ["shirt"]],
     ["2026-12-30", ["jeans"]],
   ]);
+});
+
+test("an outfit is named after its main clothes", () => {
+  const piece = (slot: Slot, name: string) =>
+    ({ slot, item: { name } }) as BoardPiece;
+  const shoes = piece("shoes", "Black sneakers");
+  const shirt = piece("top", "Blue shirt");
+  expect(outfitTitle([shirt, piece("bottom", "Navy trousers"), shoes])).toBe(
+    "Blue shirt and navy trousers",
+  );
+  expect(outfitTitle([shirt, piece("bottom", "Levi's 501")])).toBe(
+    "Blue shirt and Levi's 501",
+  );
+  expect(outfitTitle([piece("dress", "Red dress"), shoes])).toBe("Red dress");
 });

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
 import { Gallery, GalleryItem } from "@/components/gallery";
-import { OutfitBoard } from "@/components/outfit-board";
+import { OutfitOnMe } from "@/components/outfit-on-me";
 import { fetchJson, sendJson } from "@/lib/api";
 import {
   deleteFavorite,
@@ -76,7 +76,7 @@ export function Favorites({ today, tomorrow }: FavoritesProps) {
         <Gallery>
           {favorites.map((favorite) => (
             <GalleryItem key={favorite.id}>
-              <OutfitBoard pieces={favorite.pieces} />
+              <OutfitOnMe pieces={favorite.pieces} />
               <p className="mt-2 font-medium">
                 {favorite.pieces
                   .filter(({ slot }) => LOOK_SLOTS.includes(slot))

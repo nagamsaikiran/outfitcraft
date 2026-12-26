@@ -4,13 +4,15 @@ import { useState } from "react";
 import useSWR from "swr";
 import { Choice } from "@/components/choice";
 import { Field, Fields } from "@/components/field";
+import { PlacePicker } from "@/components/place-picker";
 import { type Account, ACCOUNT_URL } from "@/lib/account";
 import { fetchJson, sendJson } from "@/lib/api";
 import { type Preferences, PREFERENCES_URL } from "@/lib/preferences";
 import { type Reminder, REMINDER_URL } from "@/lib/reminder";
 import { useRefresh } from "@/lib/use-refresh";
 import { AccountSettings } from "./account";
-import { LocationPicker } from "./location-picker";
+
+import { BodyPhoto } from "./body-photo";
 import { MorningReminder } from "./morning-reminder";
 import { People } from "./people";
 
@@ -78,7 +80,7 @@ export default function SettingsPage() {
             value={preferences.place ?? "Not set"}
             help="Used only for the weather forecast."
           >
-            <LocationPicker
+            <PlacePicker
               place={preferences.place}
               onChoose={({ name, latitude, longitude }) =>
                 save({ place: name, latitude, longitude })
@@ -136,6 +138,25 @@ export default function SettingsPage() {
           </Field>
 
           <Field
+            label="Choose outfits by"
+            value={preferences.for_weather ? "Weather" : "Looks"}
+            help="Looks ignores the weather and picks what goes best together. You can still change it for a single day."
+          >
+            <div className="flex gap-2">
+              <Choice
+                label="Weather"
+                selected={preferences.for_weather}
+                onSelect={() => save({ for_weather: true })}
+              />
+              <Choice
+                label="Looks"
+                selected={!preferences.for_weather}
+                onSelect={() => save({ for_weather: false })}
+              />
+            </div>
+          </Field>
+
+          <Field
             label="Shirt sleeves"
             value={preferences.folds_sleeves ? "Folded" : "Down"}
             help="How you like to wear casual shirts when it is warm enough."
@@ -153,6 +174,8 @@ export default function SettingsPage() {
               />
             </div>
           </Field>
+
+          <BodyPhoto />
 
           {account?.is_owner && <People ownEmail={account.email} />}
           {account?.email && <AccountSettings account={account} />}

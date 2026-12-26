@@ -1,106 +1,118 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { ItemForm } from "@/components/item-form";
-import { ItemPhoto } from "@/components/item-photo";
-import { addItem, redrawItem } from "@/lib/api";
-import { type Item, itemTitle } from "@/lib/items";
-import { shrinkPhoto } from "@/lib/shrink-photo";
+import { useEffect, useRef, useState } from "react";
+import useSWR from "swr";
+import { Choice } from "@/components/choice";
+import { Field, Fields } from "@/components/field";
+import { fetchJson } from "@/lib/api";
+import { turnOnNotifications } from "@/lib/reminder";
+import {
+  MOST_PHOTOS,
+  type NotSent,
+  type Part,
+  PARTS,
+  type Progress,
+  sendPhotos,
+  UPLOADS_URL,
+} from "@/lib/uploads";
 import { useRefresh } from "@/lib/use-refresh";
+import { UploadProgress } from "./upload-progress";
 
-type Upload = {
-  id: string;
-  fileName: string;
-  item?: Item;
-  /** True when the details were read from the photo. */
-  filledIn?: boolean;
-  error?: string;
-  pictureStatus?: string;
+const PART_LABELS: Record<Part, string> = {
+  top: "Tops",
+  "one piece": "Dresses",
+  bottom: "Bottoms",
+  shoes: "Shoes",
 };
 
 export default function AddClothesPage() {
   const refresh = useRefresh();
   const picker = useRef<HTMLInputElement>(null);
-  const [shownId, setShownId] = useState<string>();
-  const [uploads, setUploads] = useState<Upload[]>([]);
+  const { data: progress, mutate } = useSWR<Progress>(UPLOADS_URL, fetchJson, {
+    refreshInterval: (current) => (current?.ready_at ? 5000 : 0),
+    onSuccess: () => void refresh(),
+  });
+  const [parts, setParts] = useState<Part[]>([...PARTS]);
+  const [byEmail, setByEmail] = useState(false);
+  const [byPhone, setByPhone] = useState(false);
+  const [sending, setSending] = useState<{ sent: number; total: number }>();
+  const [notSent, setNotSent] = useState<NotSent[]>([]);
+  const [problem, setProblem] = useState<string>();
+  const everything = parts.length === PARTS.length;
 
-  function change(id: string, changes: Partial<Upload>) {
-    setUploads((current) =>
-      current.map((u) => (u.id === id ? { ...u, ...changes } : u)),
-    );
-  }
+  useEffect(() => {
+    if (!sending) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [sending]);
 
   async function add(files: File[]) {
-    const added = files.map((file) => ({
-      id: crypto.randomUUID(),
-      fileName: file.name,
-      file,
-    }));
-    setUploads((current) => [
-      ...current,
-      ...added.map(({ id, fileName }) => ({ id, fileName })),
-    ]);
-
-    // One at a time, so a large batch does not overload the server.
-    for (const { id, file } of added) {
-      try {
-        const item = await addItem(await shrinkPhoto(file));
-        change(id, { item, filledIn: item.category !== null });
-        if (item.category) await makeShopPicture(id, item.id);
-      } catch (error) {
-        change(id, { error: messageFor(error) });
-      }
+    if (files.length === 0) return;
+    if (files.length > MOST_PHOTOS) {
+      setProblem(`Choose up to ${MOST_PHOTOS} photos at once.`);
+      return;
     }
-    void refresh();
-  }
-
-  async function makeShopPicture(id: string, itemId: string) {
-    change(id, { pictureStatus: "Making a shop-style picture…" });
+    setProblem(undefined);
+    setSending({ sent: 0, total: files.length });
     try {
-      const { photo, photo_url, has_redrawn } = await redrawItem(itemId);
-      setUploads((current) =>
-        current.map((u) =>
-          u.id === id && u.item
-            ? {
-                ...u,
-                item: { ...u.item, photo, photo_url, has_redrawn },
-                pictureStatus: undefined,
-              }
-            : u,
+      const wishes = { parts, tell_by_email: byEmail, tell_by_phone: byPhone };
+      setNotSent(
+        await sendPhotos(files, wishes, () =>
+          setSending((now) => now && { ...now, sent: now.sent + 1 }),
         ),
       );
-      void refresh();
     } catch (error) {
-      change(id, { pictureStatus: messageFor(error) });
+      setProblem(messageOf(error));
+    }
+    setSending(undefined);
+    await mutate();
+  }
+
+  async function togglePhone() {
+    setProblem(undefined);
+    if (byPhone) {
+      setByPhone(false);
+      return;
+    }
+    try {
+      await turnOnNotifications(progress?.push_key ?? null, false);
+      setByPhone(true);
+    } catch (error) {
+      setProblem(messageOf(error));
     }
   }
 
-  // One item at a time, so that a large batch does not make a long page.
-  const shown = uploads.find((u) => u.id === shownId) ?? uploads[0];
+  function toggleEmail() {
+    setProblem(
+      progress?.can_email
+        ? undefined
+        : "Email is not set up yet. The README explains how.",
+    );
+    if (progress?.can_email) setByEmail(!byEmail);
+  }
+
+  /** Tapping one kind picks only that one. More taps add others. */
+  function choosePart(part: Part) {
+    if (everything) setParts([part]);
+    else if (!parts.includes(part)) setParts([...parts, part]);
+    else if (parts.length > 1) setParts(parts.filter((p) => p !== part));
+  }
+
+  const tellMe = [byEmail && "email", byPhone && "notification"].filter(
+    Boolean,
+  );
 
   return (
-    <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-          Add clothes
-        </h1>
-        {uploads.some((u) => u.item) && (
-          <Link
-            href="/wardrobe"
-            onClick={() => setUploads([])}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-page"
-          >
-            Done
-          </Link>
-        )}
-      </div>
-      {!shown && (
-        <p className="mt-2 max-w-md text-muted">
-          One item per photo, laid flat or on a hanger. You can choose several
-          photos at once.
-        </p>
-      )}
+    <div className="max-w-2xl">
+      <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+        Add clothes
+      </h1>
+      <p className="mt-2 text-muted">
+        Choose up to {MOST_PHOTOS} photos. Clothes can lie flat, hang or be
+        worn, and one photo can show a whole outfit.
+      </p>
 
       <input
         ref={picker}
@@ -115,102 +127,93 @@ export default function AddClothesPage() {
         }}
       />
 
-      {uploads.length > 1 && (
-        <ul className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
-          {uploads.map((upload) => (
-            <li key={upload.id} className="size-14 shrink-0">
-              <button
-                type="button"
-                aria-label={
-                  upload.item ? itemTitle(upload.item) : upload.fileName
-                }
-                aria-pressed={upload === shown}
-                onClick={() => setShownId(upload.id)}
-                className={`block size-full overflow-hidden rounded-lg bg-backdrop ${
-                  upload === shown ? "ring-2 ring-ink" : ""
-                }`}
-              >
-                {upload.item ? (
-                  <ItemPhoto item={upload.item} />
-                ) : upload.error ? (
-                  "!"
-                ) : (
-                  "…"
-                )}
-              </button>
+      <div className="mt-4 sm:mt-6">
+        <Fields>
+          <Field
+            label="Add from each photo"
+            value={
+              everything
+                ? "Everything"
+                : parts.map((part) => PART_LABELS[part]).join(", ")
+            }
+          >
+            <div className="flex flex-wrap gap-2">
+              <Choice
+                label="Everything"
+                selected={everything}
+                onSelect={() => setParts([...PARTS])}
+              />
+              {PARTS.map((part) => (
+                <Choice
+                  key={part}
+                  label={PART_LABELS[part]}
+                  selected={!everything && parts.includes(part)}
+                  onSelect={() => choosePart(part)}
+                />
+              ))}
+            </div>
+          </Field>
+          <Field
+            label="Tell me when all are ready"
+            value={tellMe.join(", ") || "No"}
+          >
+            <div className="flex flex-wrap gap-2">
+              <Choice
+                label="By email"
+                selected={byEmail}
+                onSelect={toggleEmail}
+              />
+              <Choice
+                label="By notification"
+                selected={byPhone}
+                onSelect={togglePhone}
+              />
+            </div>
+          </Field>
+        </Fields>
+      </div>
+
+      <div className="mt-4 flex items-center gap-4 sm:mt-6">
+        <button
+          type="button"
+          disabled={sending !== undefined}
+          onClick={() => picker.current?.click()}
+          className="rounded-md bg-ink px-4 py-2.5 text-sm font-medium text-page disabled:opacity-50"
+        >
+          Choose photos
+        </button>
+        <Link href="/wardrobe" className="text-sm underline">
+          Back to wardrobe
+        </Link>
+      </div>
+
+      {problem && (
+        <p role="alert" className="mt-4 text-sm text-alert">
+          {problem}
+        </p>
+      )}
+      {sending && (
+        <p role="status" className="mt-5">
+          Sending {sending.sent} of {sending.total}. Keep this page open until
+          all are sent.
+        </p>
+      )}
+      {notSent.length > 0 && (
+        <ul role="alert" className="mt-4 space-y-1 text-sm text-alert">
+          {notSent.map(({ name, reason }) => (
+            <li key={name}>
+              {name}: {reason}
             </li>
           ))}
         </ul>
       )}
-
-      {shown && (
-        <div key={shown.id} className="mt-4 sm:mt-8">
-          {shown.item ? (
-            <UploadedItem
-              upload={shown}
-              item={shown.item}
-              onChange={(item) => {
-                change(shown.id, { item });
-                void refresh();
-              }}
-              onTyped={() => makeShopPicture(shown.id, shown.item!.id)}
-            />
-          ) : shown.error ? (
-            <p role="alert" className="text-alert">
-              {shown.fileName}: {shown.error}
-            </p>
-          ) : (
-            <p className="text-muted">
-              Reading {shown.fileName}… This can take a minute.
-            </p>
-          )}
-        </div>
+      {progress && progress.photos > 0 && !sending && (
+        <UploadProgress progress={progress} onChange={() => void mutate()} />
       )}
-
-      <button
-        type="button"
-        onClick={() => picker.current?.click()}
-        className={`mt-5 rounded-md px-4 py-2.5 text-sm font-medium ${
-          shown ? "border border-line bg-tile" : "bg-ink text-page"
-        }`}
-      >
-        {shown ? "Add more photos" : "Choose photos"}
-      </button>
-    </>
-  );
-}
-
-type UploadedItemProps = {
-  upload: Upload;
-  item: Item;
-  onChange: (item: Item) => void;
-  onTyped: () => void;
-};
-
-function UploadedItem({ upload, item, onChange, onTyped }: UploadedItemProps) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-[280px_1fr] sm:gap-10">
-      <div className="flex items-center gap-4 sm:block">
-        <div className="w-32 shrink-0 sm:w-full">
-          <ItemPhoto item={item} />
-        </div>
-        <div className="space-y-2 text-sm text-muted sm:mt-3">
-          <p>
-            {upload.filledIn
-              ? "Filled in from your photo. Change anything that is wrong."
-              : "Choose a type to use this in outfits."}
-          </p>
-          {upload.pictureStatus && <p role="status">{upload.pictureStatus}</p>}
-        </div>
-      </div>
-      <ItemForm item={item} onChange={onChange} onTyped={onTyped} />
     </div>
   );
 }
 
-function messageFor(error: unknown): string {
-  // Browsers throw a DOMException when a file cannot be read as a picture.
-  if (error instanceof DOMException)
-    return "This file is not a readable photo.";
-  return error instanceof Error ? error.message : "Upload failed.";
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : "Please try again.";
 }

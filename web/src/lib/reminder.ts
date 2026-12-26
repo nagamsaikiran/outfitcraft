@@ -1,4 +1,4 @@
-import { deleteDevice, sendJson } from "./api";
+import { deleteDevice, fetchJson, sendJson } from "./api";
 
 export const REMINDER_URL = "/api/reminder";
 
@@ -13,9 +13,9 @@ export type Reminder = {
   push_key: string | null;
 };
 
-export type NotificationSupport = "yes" | "needs-home-screen" | "no";
+type NotificationSupport = "yes" | "needs-home-screen" | "no";
 
-export function notificationSupport(): NotificationSupport {
+function notificationSupport(): NotificationSupport {
   if ("serviceWorker" in navigator && "PushManager" in window) return "yes";
   // iPhones and iPads only offer notifications to sites on the Home Screen.
   return /iPhone|iPad/.test(navigator.userAgent) ? "needs-home-screen" : "no";
@@ -26,13 +26,33 @@ async function currentSubscription(): Promise<PushSubscription | null> {
   return (await registration?.pushManager.getSubscription()) ?? null;
 }
 
+/** Whether this device shows the morning message. */
 export async function hasNotifications(): Promise<boolean> {
-  return (
-    notificationSupport() === "yes" && (await currentSubscription()) !== null
-  );
+  if (notificationSupport() !== "yes") return false;
+  const subscription = await currentSubscription();
+  if (!subscription) return false;
+  // A browser may only be waiting to hear that photos are ready.
+  const endpoint = encodeURIComponent(subscription.endpoint);
+  return fetchJson(`${REMINDER_URL}/devices?endpoint=${endpoint}`);
 }
 
-export async function turnOnNotifications(pushKey: string): Promise<void> {
+const NOT_SUPPORTED = {
+  "needs-home-screen":
+    "On an iPhone, first tap Share, then Add to Home Screen. Open the app from there and come back to this setting.",
+  no: "This browser cannot show notifications.",
+};
+
+export async function turnOnNotifications(
+  pushKey: string | null,
+  getsOutfits = true,
+): Promise<void> {
+  const support = notificationSupport();
+  if (support !== "yes") throw new Error(NOT_SUPPORTED[support]);
+  if (!pushKey) {
+    throw new Error(
+      "Notifications are not set up yet. The README explains how.",
+    );
+  }
   // Asked first, because iPhones only allow the question right after a tap.
   if ((await Notification.requestPermission()) !== "granted") {
     throw new Error(
@@ -46,7 +66,10 @@ export async function turnOnNotifications(pushKey: string): Promise<void> {
     applicationServerKey: pushKey,
   });
   try {
-    await sendJson("PUT", `${REMINDER_URL}/devices`, subscription);
+    await sendJson("PUT", `${REMINDER_URL}/devices`, {
+      ...subscription.toJSON(),
+      gets_outfits: getsOutfits,
+    });
   } catch (error) {
     await subscription.unsubscribe();
     throw error;

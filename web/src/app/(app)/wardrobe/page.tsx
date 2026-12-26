@@ -31,6 +31,7 @@ export default function WardrobePage() {
   ].filter((shelf) => shelf.items.length > 0);
   const choices = [
     { label: "All", items },
+    { label: "To check", items: items.filter((i) => i.needs_check) },
     ...shelves,
     { label: "Set aside", items: items.filter((i) => i.fit !== "good") },
   ].filter((choice) => choice.items.length > 0);
@@ -134,6 +135,7 @@ function ItemLink({ item }: { item: Item }) {
 
 function statusOf(item: Item): string {
   if (!item.category) return "Needs a type";
+  if (item.needs_check) return "To check";
   if (item.fit !== "good") return FIT_LABELS[item.fit];
   if (item.in_laundry) return "In the laundry";
   return item.occasions.join(", ");
@@ -146,8 +148,8 @@ function EmptyWardrobe() {
         Your wardrobe is empty
       </h1>
       <p className="mt-3 max-w-md text-muted">
-        Take a photo of each item laid flat or on a hanger. The background is
-        removed for you.
+        Add photos of your clothes, laid flat, on a hanger or worn. Each piece
+        gets its own clean picture.
       </p>
       <Link
         href="/wardrobe/add"

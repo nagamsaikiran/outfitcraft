@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { OutfitNotes } from "@/components/notes";
-import { OutfitBoard } from "@/components/outfit-board";
+import { OutfitOnMe } from "@/components/outfit-on-me";
 import { PhoneSheet } from "@/components/phone-sheet";
 import { fetchJson, sendJson, updateItem } from "@/lib/api";
 import {
@@ -21,9 +21,10 @@ import {
   formatDay,
   type Outfit,
   WEEKS_URL,
+  withoutJacket,
 } from "@/lib/outfits";
 import { useRefresh } from "@/lib/use-refresh";
-import { OutfitPiece } from "./outfit-piece";
+import { AddJacket, OutfitPiece } from "./outfit-piece";
 
 type DayOutfitProps = {
   outfit: Outfit;
@@ -39,7 +40,10 @@ export function DayOutfit({ outfit, today }: DayOutfitProps) {
 
   const weekUrl = `${WEEKS_URL}${today}`;
   const dayUrl = `${weekUrl}/${outfit.day}`;
-  const favorite = findFavorite(favorites, outfit.pieces);
+  // A favorite is the look. Its jacket for outside depends on the day.
+  const look = withoutJacket(outfit.pieces);
+  const hasJacket = outfit.pieces.some(({ slot }) => slot === "jacket");
+  const favorite = findFavorite(favorites, look);
   const isToday = outfit.day === today;
 
   async function run(action: () => Promise<unknown>) {
@@ -55,7 +59,11 @@ export function DayOutfit({ outfit, today }: DayOutfitProps) {
     }
   }
 
-  function change(method: "POST" | "PUT", url: string, body?: unknown) {
+  function change(
+    method: "POST" | "PUT" | "DELETE",
+    url: string,
+    body?: unknown,
+  ) {
     return run(() =>
       mutate(weekUrl, sendJson<Outfit[]>(method, url, body), {
         revalidate: false,
@@ -95,14 +103,20 @@ export function DayOutfit({ outfit, today }: DayOutfitProps) {
           </select>
         )}
       </div>
-      <WeatherLine outfit={outfit} />
+      <WeatherLine
+        outfit={outfit}
+        busy={busy}
+        onChange={(forWeather) =>
+          change("PUT", `${dayUrl}/for-weather`, { for_weather: forWeather })
+        }
+      />
 
       {outfit.pieces.length === 0 ? (
         <NothingToWear missing={outfit.missing} />
       ) : (
         <div className="mt-3 grid gap-2 sm:mt-6 sm:gap-8 md:grid-cols-2 md:gap-12">
           <div>
-            <OutfitBoard pieces={outfit.pieces} fitsScreen />
+            <OutfitOnMe pieces={outfit.pieces} fitsScreen />
             <div className="mt-3 flex items-center gap-2 sm:mt-5 sm:gap-3">
               {outfit.worn ? (
                 <>
@@ -147,9 +161,7 @@ export function DayOutfit({ outfit, today }: DayOutfitProps) {
                 disabled={busy}
                 onClick={() =>
                   run(() =>
-                    favorite
-                      ? deleteFavorite(favorite.id)
-                      : addFavorite(outfit.pieces),
+                    favorite ? deleteFavorite(favorite.id) : addFavorite(look),
                   )
                 }
                 aria-label="Favorite"
@@ -185,8 +197,22 @@ export function DayOutfit({ outfit, today }: DayOutfitProps) {
                       change("PUT", `${dayUrl}/swap`, { item_id: itemId })
                     }
                     onMisfit={(fit) => setAside(piece.item, fit)}
+                    onTakeOff={
+                      piece.slot === "jacket"
+                        ? () => change("DELETE", `${dayUrl}/jacket`)
+                        : undefined
+                    }
                   />
                 ))}
+                {!hasJacket && !outfit.worn && (
+                  <AddJacket
+                    optionsUrl={`${dayUrl}/options/jacket`}
+                    busy={busy}
+                    onAdd={(itemId) =>
+                      change("PUT", `${dayUrl}/swap`, { item_id: itemId })
+                    }
+                  />
+                )}
               </ul>
             </PhoneSheet>
             <PhoneSheet label="Tips">
@@ -199,7 +225,14 @@ export function DayOutfit({ outfit, today }: DayOutfitProps) {
   );
 }
 
-function WeatherLine({ outfit }: { outfit: Outfit }) {
+type WeatherLineProps = {
+  outfit: Outfit;
+  busy: boolean;
+  onChange: (forWeather: boolean) => void;
+};
+
+function WeatherLine({ outfit, busy, onChange }: WeatherLineProps) {
+  const forWeather = outfit.for_weather;
   if (!outfit.place) {
     return (
       <p className="mt-1 text-sm text-muted sm:text-base">
@@ -220,7 +253,17 @@ function WeatherLine({ outfit }: { outfit: Outfit }) {
   return (
     <p className="mt-1 text-sm text-muted sm:text-base">
       Feels like {describeWeather(outfit.weather, navigator.language)} in{" "}
-      {outfit.place.split(",")[0]}
+      {outfit.place.split(",")[0]}.{" "}
+      {!outfit.worn && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onChange(!forWeather)}
+          className="underline"
+        >
+          {forWeather ? "Dress for looks" : "Dress for the weather"}
+        </button>
+      )}
     </p>
   );
 }

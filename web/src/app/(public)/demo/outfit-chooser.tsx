@@ -60,14 +60,18 @@ export function OutfitChooser() {
           )}
           <PhoneSheet label="See the clothes">
             <ul className="divide-y divide-line border-y border-line">
-              {outfit.pieces.map(({ slot, item, carry }) => (
+              {outfit.pieces.map(({ slot, item, outside, carry }) => (
                 <li key={slot} className="flex items-center gap-3 py-3 text-sm">
                   <div className="w-14 shrink-0">
                     <ItemPhoto item={item} />
                   </div>
                   <div>
                     <p className="font-medium">{itemTitle(item)}</p>
-                    {carry && <p className="text-muted">Carry it</p>}
+                    {outside && (
+                      <p className="text-muted">
+                        {carry ? "Carry it" : "For outside"}
+                      </p>
+                    )}
                   </div>
                 </li>
               ))}

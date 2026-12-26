@@ -4,7 +4,7 @@ import Link from "next/link";
 import useSWR from "swr";
 import { fetchJson } from "@/lib/api";
 import { formatDay } from "@/lib/outfits";
-import { TRIPS_URL, type TripSummary } from "@/lib/trips";
+import { TRIPS_URL, type TripSummary, tripTitle } from "@/lib/trips";
 
 export default function TripsPage() {
   const { data: trips, error } = useSWR<TripSummary[]>(TRIPS_URL, fetchJson);
@@ -35,9 +35,12 @@ export default function TripsPage() {
         {trips.map((trip) => (
           <li key={trip.id}>
             <Link href={`/trips/trip?id=${trip.id}`} className="block py-4">
-              <p className="font-medium">{trip.place}</p>
+              <p className="font-medium">{tripTitle(trip.stops)}</p>
               <p className="text-sm text-muted">
-                {formatDay(trip.first_day, { month: "short", day: "numeric" })}{" "}
+                {formatDay(trip.stops[0].first_day, {
+                  month: "short",
+                  day: "numeric",
+                })}{" "}
                 to{" "}
                 {formatDay(trip.last_day, { month: "short", day: "numeric" })}
               </p>

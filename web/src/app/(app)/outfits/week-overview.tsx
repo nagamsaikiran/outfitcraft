@@ -8,6 +8,7 @@ import {
   formatDay,
   type Outfit,
   washingByDay,
+  withoutJacket,
 } from "@/lib/outfits";
 
 export function WeekOverview({ week }: { week: Outfit[] }) {
@@ -46,7 +47,7 @@ export function WeekOverview({ week }: { week: Outfit[] }) {
               className="flex items-center gap-4 py-1 sm:block sm:py-0"
             >
               <div className="w-12 shrink-0 sm:w-full">
-                <OutfitBoard pieces={outfit.pieces} />
+                <OutfitBoard pieces={withoutJacket(outfit.pieces)} />
               </div>
               <DaySummary outfit={outfit} />
             </Link>
@@ -77,6 +78,7 @@ function DaySummary({ outfit }: { outfit: Outfit }) {
       {outfit.weather && (
         <p className="text-muted">
           {describeWeather(outfit.weather, navigator.language)}
+          {outfit.pieces.some(({ outside }) => outside) && ", take a jacket"}
         </p>
       )}
     </div>

@@ -25,6 +25,16 @@ export const GROUPS: { label: string; categories: Category[] }[] = [
   { label: "Accessories", categories: ["accessory"] },
 ];
 
+/** Types with details that are worth naming, such as a hood. */
+export const HAS_DETAILS: Category[] = [
+  "shirt",
+  "t-shirt",
+  "sweater",
+  "jacket",
+  "traditional",
+  "dress",
+];
+
 export const COLORS = {
   black: "#1c1c1e",
   gray: "#87878a",
@@ -50,6 +60,19 @@ export const PATTERNS = [
   "floral",
   "printed",
 ] as const;
+/** Parts that a shop-style picture has to keep. */
+export const DETAILS = [
+  "hood",
+  "collar",
+  "buttons",
+  "zip",
+  "chest pocket",
+  "front pockets",
+  "drawstrings",
+  "logo or print",
+  "long sleeves",
+  "short sleeves",
+] as const;
 export const OCCASIONS = ["casual", "office", "festive"] as const;
 export const WARMTHS = ["light", "medium", "warm"] as const;
 
@@ -63,6 +86,7 @@ export type Fit = keyof typeof FIT_LABELS;
 export type Category = (typeof CATEGORIES)[number];
 export type Color = keyof typeof COLORS;
 type Pattern = (typeof PATTERNS)[number];
+export type Detail = (typeof DETAILS)[number];
 export type Occasion = (typeof OCCASIONS)[number];
 type Warmth = (typeof WARMTHS)[number];
 
@@ -72,12 +96,21 @@ export type Item = {
   category: Category | null;
   color: Color;
   pattern: Pattern;
+  /** Null when nobody has looked for them yet. */
+  details: Detail[] | null;
   occasions: Occasion[];
   warmth: Warmth;
   fit: Fit;
   photo: "original" | "cutout" | "redrawn";
   has_redrawn: boolean;
+  /** True while a new shop-style picture is on its way. */
+  picture_due: boolean;
+  /** True until someone has looked at details that may be wrong. */
+  needs_check: boolean;
+  photo_problem: "screenshot" | "small" | null;
   photo_url: string;
+  /** The same picture, folded as it lies in an outfit. */
+  folded_url: string;
   in_laundry: boolean;
   price: number | null;
 };
