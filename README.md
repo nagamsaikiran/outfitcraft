@@ -10,11 +10,17 @@ week or a trip, matched to the weather, the occasion and what is clean.
 
 ![An outfit for a cold office day, with how to wear it and why it was chosen](docs/demo.jpg)
 
-- **Clean pictures.** Photos on hangers or beds become shop-style pictures.
+- **Clean pictures.** Photos of clothes on a hanger, a bed or a person become
+  shop-style pictures.
+- **A whole wardrobe at once.** Add up to 100 photos, close the app and get a
+  message when they are ready. One photo can hold a shirt, trousers and shoes.
 - **Details from the photo.** AI fills in the type, color, pattern, warmth
   and occasions, and you correct what it got wrong.
-- **Outfits head to toe.** Each one comes with how to wear it and why it was
-  chosen, and any piece can be swapped.
+- **Outfits head to toe.** Folded and laid out as one picture, with how to wear
+  it and why it was chosen. Any piece can be swapped, and a jacket that is only
+  for outside is shown beside the look.
+- **On you.** See an outfit on a photo of yourself, or on one card with each
+  piece beside you. The picture is kept, so it is made only once.
 - **A planned week.** No outfit repeats, and the plan says what to wash before
   which day.
 - **Trips.** Describe a trip in a sentence and get outfits and a packing list.
@@ -52,6 +58,34 @@ another person's clothes. You can also run the app on your own computer.
 
 The original photo is always kept, and you can switch back to it.
 
+For the picture of a whole outfit, `api/app/folding.py` folds these pictures the
+way shops do: tops in half, trousers at the knee. It only moves pixels, so it
+needs no AI.
+
+If someone wears the clothes in the photo, a second model
+([U2NET for clothes](https://github.com/levindabhi/cloth-segmentation)) separates
+the top from the lower half, and leaves out skin, hands and hair. Each piece is
+then read and redrawn on its own. The drawn picture is read again: if it gained
+or lost a detail, such as a hood, it is drawn once more. Clothes that are worn
+over each other count as one piece.
+
+Photos wait in a queue in the database (`api/app/photo_queue.py`), so they
+survive a restart. A photo that fails is tried again, and does not hold up the
+others. The free plan of Workers AI is enough for about 65 pictures a day,
+try-on included. When it is used up, the queue carries on the next day.
+
+### Trying on
+
+`api/app/fitting_room.py` sends the photo of the person and the pictures of the
+clothes to FLUX.2 klein 4B, which draws the person in them. No other file knows
+which model does this, so it can be replaced by another service. Pictures are
+saved per outfit, and only made again when someone asks for that, or after they
+change their photo. Such a picture shows how the clothes look together. It does
+not show whether a size fits.
+
+The picture is wide, with the whole person in the middle, so it fills its box on
+a phone and on a computer without cutting off the head or the shoes.
+
 ### Outfits
 
 `api/app/outfits.py` scores every dress, and every top and bottom together, then
@@ -59,14 +93,23 @@ adds shoes and layers. It weighs the occasion, the felt temperature between 8 AM
 and snow, matching colors, and how recently each piece was worn. The week is
 planned in order, so a shirt worn on Monday counts as dirty on Tuesday.
 
+When only the looks matter, for one day or always, the weather is left out and
+matching colors count for more.
+
 These are plain rules rather than a language model. They only suggest clothes
 you own, give the same answer every time, and can say why.
 
 ### Trips
 
-A language model turns your sentence into a form that you check. It sees only
-that sentence. The outfits and packing list then come from the rules above. Days
-beyond the 16-day forecast use the weather of the same week last year.
+A trip can have several stops, and each day uses the weather of the place you are
+in. One packing list covers all of them. A language model turns your sentence into
+a form that you check. It sees only that sentence. The outfits and packing list
+then come from the rules above. Days beyond the 16-day forecast use the weather of
+the same week last year.
+
+Places are suggested while you type, from a list of 69,000 towns that comes with
+the app. Names that are half typed or misspelled are found too
+(`api/app/places.py`). Villages, parks and postal codes come from Open-Meteo.
 
 ### Accounts
 
@@ -92,6 +135,10 @@ private [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket. Setting
 The bucket has no public address. A browser asks the API for a photo, the API
 checks that the item belongs to that person, and only then fetches it.
 
+After changing `api/app/models.py`, describe the change to the tables with
+`uv run alembic revision --autogenerate -m "What changed"`. The app applies new
+migrations the next time it opens the database.
+
 ## Run it yourself
 
 You need [Node.js](https://nodejs.org) 24.15 or later and
@@ -115,8 +162,8 @@ npm run dev
 Open http://localhost:3000/outfits. `app.local` signs you in automatically, so
 use it only on your own computer.
 
-The first photo takes longer, because the background removal model (about
-180 MB) is downloaded. Your photos and database stay in `api/data/`, which Git
+The first photo takes longer, because two models (about 350 MB
+together) are downloaded. Your photos and database stay in `api/data/`, which Git
 ignores.
 
 ### Optional services
@@ -216,6 +263,8 @@ The code is available under the [MIT License](LICENSE).
 - Sample photos: [Clothing dataset](https://github.com/alexeygrigorev/clothing-dataset-small),
   CC0. The clean pictures were made from them with FLUX.2 klein 4B.
 - Weather: [Open-Meteo](https://open-meteo.com), free for non-commercial use.
+- Places: [GeoNames](https://www.geonames.org), CC BY 4.0, shortened to towns of
+  5,000 people or more.
 - Logo lettering: based on [Kaushan Script](https://fonts.google.com/specimen/Kaushan+Script),
   SIL Open Font License.
-- IS-Net, Clef and FLUX.2 klein 4B: Apache 2.0.
+- IS-Net, Clef and FLUX.2 klein 4B: Apache 2.0. U2NET for clothes: MIT.

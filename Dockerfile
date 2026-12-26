@@ -20,6 +20,7 @@ ENV PATH=/app/api/.venv/bin:$PATH
 COPY api/app/__init__.py api/app/models.py api/app/storage.py api/app/cutout.py app/
 RUN python -m app.cutout
 COPY api/app app
+COPY api/migrations migrations
 COPY --from=website /web/out /app/web/out
 
 # Big blocks of memory go back to the system right after use.
