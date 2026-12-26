@@ -73,6 +73,7 @@ def forecast(latitude: float, longitude: float) -> dict[date, Weather]:
 def _load_forecast(latitude: float, longitude: float) -> dict[date, Weather]:
     answer = _get(
         FORECAST_URL,
+        TIMEOUT_SECONDS,
         latitude=latitude,
         longitude=longitude,
         hourly=HOURLY,
@@ -91,6 +92,7 @@ def a_year_earlier(
     year = timedelta(days=364)
     answer = _get(
         ARCHIVE_URL,
+        TIMEOUT_SECONDS,
         latitude=latitude,
         longitude=longitude,
         # The archive has no separate showers: its rain includes them.
@@ -134,8 +136,8 @@ def summarize(answer: dict) -> dict[date, Weather]:
     return days
 
 
-def search_places(name: str) -> list[Place]:
-    answer = _get(SEARCH_URL, name=name, count=6)
+def search_places(name: str, timeout: float = TIMEOUT_SECONDS) -> list[Place]:
+    answer = _get(SEARCH_URL, timeout, name=name, count=6)
     return [
         Place(
             name=", ".join(
@@ -152,12 +154,10 @@ def search_places(name: str) -> list[Place]:
     ]
 
 
-def _get(url: str, **parameters: str | float) -> dict:
+def _get(url: str, timeout: float, **parameters: str | float) -> dict:
     query = urllib.parse.urlencode(parameters)
     try:
-        with urllib.request.urlopen(
-            f"{url}?{query}", timeout=TIMEOUT_SECONDS
-        ) as response:
+        with urllib.request.urlopen(f"{url}?{query}", timeout=timeout) as response:
             return json.load(response)
     except (OSError, ValueError) as error:
         raise WeatherUnavailable from error

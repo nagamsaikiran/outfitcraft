@@ -36,6 +36,8 @@ def basics(trip: Trip, weather: list[Weather]) -> dict[str, list[str]]:
     if any(day.low < 5 for day in weather):
         clothes.append("Gloves and a scarf")
         toiletries.append("Lip balm and moisturizer")
+        if not trip.for_weather:
+            clothes.append("A warm coat")
     essentials = list(ESSENTIALS)
     if any(day.is_wet for day in weather):
         essentials.append("Umbrella")

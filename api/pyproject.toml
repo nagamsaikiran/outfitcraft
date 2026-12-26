@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "API and outfit logic for OutfitCraft"
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.20.1",
     "argon2-cffi",
     "fastapi",
     "httpx2",
@@ -14,6 +15,7 @@ dependencies = [
     "psycopg[binary]",
     "python-multipart",
     "pywebpush",
+    "rapidfuzz>=4.0.1",
     "sqlalchemy",
     "tzdata",
     "uvicorn",
@@ -21,6 +23,10 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
+
+[tool.alembic]
+script_location = "%(here)s/migrations"
+prepend_sys_path = ["."]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

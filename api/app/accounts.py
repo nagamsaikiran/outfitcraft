@@ -23,11 +23,14 @@ from app.auth import (
 from app.email_layout import email_page
 from app.models import (
     Base,
+    BodyPhoto,
     EmailLink,
     FailedSignIn,
     Item,
     Member,
     SignIn,
+    TryOn,
+    Upload,
 )
 from app.passwords import hash_password, is_right
 from app.photos import Photos, PhotoStore
@@ -232,8 +235,9 @@ def remove_person(
 
 def _delete_everything(member: Member, session: Session, photos: PhotoStore) -> None:
     user_id = member.user_id
-    items = session.scalars(select(Item.id).where(Item.owner_id == user_id))
-    photos.delete(list(items))
+    for kind in (Item, Upload, TryOn, BodyPhoto):
+        ids = session.scalars(select(kind.id).where(kind.owner_id == user_id))
+        photos.delete(list(ids))
     for mapper in Base.registry.mappers:
         if hasattr(mapper.class_, "owner_id"):
             session.execute(

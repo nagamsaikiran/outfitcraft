@@ -3,10 +3,11 @@ from typing import Annotated, Self
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app import places
 from app.auth import CurrentUserId
 from app.models import Preferences
 from app.storage import DatabaseSession
-from app.weather import Place, WeatherUnavailable, search_places
+from app.weather import Place, WeatherUnavailable
 
 router = APIRouter(prefix="/api", tags=["preferences"])
 
@@ -20,6 +21,7 @@ class PreferencesView(BaseModel):
     office_days: list[Annotated[int, Field(ge=0, le=6)]]
     repeat_after_days: int = Field(ge=0, le=60)
     folds_sleeves: bool
+    for_weather: bool
 
     @model_validator(mode="after")
     def place_is_complete(self) -> Self:
@@ -64,7 +66,7 @@ def find_places(
     user_id: CurrentUserId,
 ) -> list[Place]:
     try:
-        return search_places(name)
+        return places.find(name)
     except WeatherUnavailable as error:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,

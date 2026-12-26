@@ -5,6 +5,7 @@ before it use up.
 """
 
 from collections import Counter
+from dataclasses import replace
 from datetime import date, timedelta
 from typing import Annotated
 
@@ -32,6 +33,8 @@ router = APIRouter(prefix="/api/weeks", tags=["outfits"])
 class Piece(BaseModel):
     slot: Slot
     item: ItemView
+    # A jacket for the weather is not part of the look.
+    outside: bool
     carry: bool
     wash_first: bool
 
@@ -47,6 +50,7 @@ class OutfitView(BaseModel):
     worn: bool
     place: str | None
     weather: Weather | None
+    for_weather: bool
     pieces: list[Piece]
     missing: list[Slot]
     reasons: list[str]
@@ -56,6 +60,10 @@ class OutfitView(BaseModel):
 
 class OccasionChoice(BaseModel):
     occasion: Occasion
+
+
+class WeatherChoice(BaseModel):
+    for_weather: bool
 
 
 class Swap(BaseModel):
@@ -114,7 +122,8 @@ class Week:
             day = self.days[plan.day] = self._describe(plan)
             if plan.worn or self._keeps_choice(plan, day):
                 continue
-            plan.chosen = False
+            plan.chosen = plan.jacket_in_look = False
+            day = self.days[plan.day] = replace(day, jacket_in_look=False)
             suggestion = outfits.suggest(self.items, day)
             plan.item_ids = [item.id for item in suggestion.values()]
 
@@ -148,6 +157,12 @@ class Week:
             date=plan.day,
             occasion=Occasion(plan.occasion or usual),
             weather=self.forecast.get(plan.day),
+            for_weather=(
+                self.preferences.for_weather
+                if plan.for_weather is None
+                else plan.for_weather
+            ),
+            jacket_in_look=plan.jacket_in_look,
             folds_sleeves=self.preferences.folds_sleeves,
             blocked=frozenset(blocked),
             last_worn=last_worn,
@@ -195,10 +210,12 @@ class Week:
             worn=plan.worn,
             place=self.preferences.place,
             weather=day.weather,
+            for_weather=day.for_weather,
             pieces=[
                 Piece(
                     slot=slot,
                     item=ItemView.model_validate(outfit[slot]),
+                    outside=outfits.for_outside(slot, day),
                     carry=slot == Slot.JACKET and outfits.carries_jacket(outfit, day),
                     wash_first=not plan.worn and outfit[slot].id in day.dirty,
                 )
@@ -206,7 +223,7 @@ class Week:
                 if slot in outfit
             ],
             missing=[] if complete else self._missing(day),
-            reasons=outfits.reasons(outfit, day) if complete else [],
+            reasons=outfits.reasons(outfit, self.items, day) if complete else [],
             styling=outfits.styling(outfit, day) if complete else [],
             also=outfits.also_take(outfit, day) if complete else [],
         )
@@ -259,6 +276,18 @@ def set_occasion(
     return week.save()
 
 
+@router.put("/{today}/{day}/for-weather")
+def set_for_weather(
+    day: date, choice: WeatherChoice, week: CurrentWeek
+) -> list[OutfitView]:
+    """Dress for the weather on this day, or only for looks."""
+    plan = week.open_plan(day)
+    plan.for_weather = choice.for_weather
+    plan.chosen = False
+    plan.rejected = []
+    return week.save()
+
+
 @router.post("/{today}/{day}/another")
 def suggest_another(day: date, week: CurrentWeek) -> list[OutfitView]:
     plan = week.open_plan(day)
@@ -296,8 +325,22 @@ def swap_piece(day: date, swap: Swap, week: CurrentWeek) -> list[OutfitView]:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "This item cannot be worn."
         )
-    outfit = outfits.swap(week.outfit(plan), item, week.items, described)
+    before = week.outfit(plan)
+    if outfits.slot_of(item) == Slot.JACKET and Slot.JACKET not in before:
+        plan.jacket_in_look = True
+    outfit = outfits.swap(before, item, week.items, described)
     plan.item_ids = [piece.id for piece in outfit.values()]
+    plan.chosen = True
+    return week.save()
+
+
+@router.delete("/{today}/{day}/jacket")
+def take_off_jacket(day: date, week: CurrentWeek) -> list[OutfitView]:
+    plan = week.open_plan(day)
+    outfit = week.outfit(plan)
+    outfit.pop(Slot.JACKET, None)
+    plan.item_ids = [piece.id for piece in outfit.values()]
+    plan.jacket_in_look = False
     plan.chosen = True
     return week.save()
 
@@ -318,6 +361,10 @@ def wear_look(day: date, look: Look, week: CurrentWeek) -> list[OutfitView]:
             status.HTTP_409_CONFLICT,
             "Part of this outfit is in the laundry or does not fit.",
         )
-    plan.item_ids = [item.id for item in pieces]
+    outfit = outfits.by_slot(pieces)
+    plan.jacket_in_look = Slot.JACKET in outfit
+    if not plan.jacket_in_look:
+        outfit = outfits.add_weather_jacket(outfit, week.items, week.days[day])
+    plan.item_ids = [item.id for item in outfit.values()]
     plan.chosen = True
     return week.save()

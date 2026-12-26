@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app import accounts, brevo
 from app.main import app
 from app.models import Base, Member
-from tests.conftest import clothing_photo
+from tests.conftest import add_item, clothing_photo, send_photos
 
 OWNER = "owner@example.com"
 FRIEND = "friend@example.com"
@@ -130,8 +130,7 @@ def test_cookie_is_out_of_reach_and_not_stored(engine, mailbox, monkeypatch) -> 
 
 
 def test_people_cannot_reach_each_others_clothes(owner, friend) -> None:
-    photo = {"photo": ("photo.jpg", clothing_photo())}
-    item = owner.post("/api/items", files=photo).json()
+    item = add_item(owner)
     url = f"/api/items/{item['id']}"
 
     assert friend.get("/api/items").json() == []
@@ -267,15 +266,15 @@ def test_a_member_is_not_invited_again(owner, friend) -> None:
 def test_removing_someone_deletes_everything(
     owner, friend, engine, mailbox, tmp_path
 ) -> None:
-    photo = {"photo": ("photo.jpg", clothing_photo())}
-    owner.post("/api/items", files=photo)
-    friend.post("/api/items", files=photo)
+    add_item(owner)
+    add_item(friend)
+    send_photos(friend, clothing_photo())
     friend.get("/api/preferences")
     with engine.connect() as connection:
         friend_id = connection.scalar(
             select(Member.user_id).where(Member.email == FRIEND)
         )
-    assert len(list(tmp_path.glob("*/*.webp"))) == 4
+    assert len(list(tmp_path.glob("*/*.webp"))) == 5
 
     assert owner.delete(f"/api/account/people/{FRIEND}").status_code == 204
 

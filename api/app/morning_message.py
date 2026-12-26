@@ -10,7 +10,6 @@ from app.colors import PALETTE
 from app.day_plans import OutfitView
 from app.email_layout import email_page
 from app.models import Item, Pattern, Reminder
-from app.outfits import Slot
 from app.weather import Weather
 
 COLOR_WORDS = {word for color in PALETTE for word in color.split()}
@@ -33,9 +32,9 @@ def write_message(outfit: OutfitView, picture_url: str, reminder: Reminder) -> M
         look = [names[slot] for slot in outfits.LOOK_SLOTS if slot in names]
         title = f"Today: {' and '.join(look)}"
         lines = [
-            f"{'Carry' if piece.carry else 'Wear'} the {names[piece.slot]}."
+            f"{'Carry' if piece.carry else 'Wear'} the {names[piece.slot]} outside."
             for piece in outfit.pieces
-            if piece.slot == Slot.JACKET
+            if piece.outside
         ]
     if outfit.weather:
         lines.insert(0, f"Feels like {_describe(outfit.weather, reminder.fahrenheit)}.")

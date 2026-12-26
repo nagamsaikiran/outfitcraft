@@ -6,6 +6,7 @@ WEB_PUSH_KEY is 32 random bytes in Base64. `uv run python -m app.push` makes one
 import json
 import os
 from base64 import b64encode
+from collections.abc import Iterable
 from secrets import token_bytes
 from urllib.parse import urlsplit
 
@@ -14,7 +15,9 @@ from py_vapid import Vapid02, VapidException
 from py_vapid.utils import b64urlencode
 from pywebpush import WebPushException, webpush
 from requests import RequestException
+from sqlalchemy.orm import Session
 
+from app.auth import website
 from app.models import Device
 
 TIMEOUT_SECONDS = 20
@@ -82,6 +85,23 @@ def notify(device: Device, contact: str, **message: str) -> None:
         raise NotificationNotSent from error
     except (RequestException, VapidException, ValueError) as error:
         raise NotificationNotSent from error
+
+
+def notify_all(devices: Iterable[Device], session: Session, **message: str) -> bool:
+    """Notify each device, and forget the ones that are gone. True if any got it."""
+    # Push services want a way to reach the sender of a notification.
+    sender = os.environ.get("EMAIL_FROM")
+    contact = f"mailto:{sender}" if sender else website()
+    arrived = False
+    for device in devices:
+        try:
+            notify(device, contact, **message)
+            arrived = True
+        except DeviceGone:
+            session.delete(device)
+        except NotificationNotSent:
+            continue
+    return arrived
 
 
 if __name__ == "__main__":

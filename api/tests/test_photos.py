@@ -8,8 +8,7 @@ from app import photos
 from app.main import app
 from app.photos import PhotoKind, PhotosUnavailable, R2Photos
 from app.s3_signature import sign
-from tests.conftest import clothing_photo
-from tests.test_items import add_item
+from tests.conftest import add_item, clothing_photo
 
 BUCKET_ADDRESS = "https://account.r2.cloudflarestorage.com/outfitcraft-photos/"
 
@@ -117,10 +116,12 @@ def test_an_item_stays_until_its_photos_are_gone(bucket, clients) -> None:
 def test_a_failed_upload_adds_no_item(bucket, clients) -> None:
     client = clients("sam")
     bucket.is_down = True
-    answer = client.post("/api/items", files={"photo": ("photo.jpg", clothing_photo())})
+    batch = client.post("/api/uploads", json={}).json()
+    photo = {"photo": ("photo.jpg", clothing_photo())}
+    answer = client.post(f"/api/uploads/{batch['id']}/photos", files=photo)
     assert answer.status_code == 503
     assert "try again" in answer.json()["detail"]
-    assert client.get("/api/items").json() == []
+    assert client.get("/api/uploads").json()["photos"] == 0
 
 
 def test_photos_are_not_kept_on_a_server_that_forgets_them(monkeypatch) -> None:

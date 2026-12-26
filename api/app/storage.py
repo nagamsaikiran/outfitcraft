@@ -7,10 +7,19 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import Engine, create_engine, func, make_url, select
+from sqlalchemy import (
+    Connection,
+    Engine,
+    create_engine,
+    func,
+    inspect,
+    make_url,
+    select,
+)
 from sqlalchemy.orm import Session
 
-from app.models import Base
+MIGRATIONS = Path(__file__).parent.parent / "migrations"
+FIRST_MIGRATION = "0001"
 
 
 def data_dir() -> Path:
@@ -20,16 +29,24 @@ def data_dir() -> Path:
 
 @cache
 def engine() -> Engine:
-    if address := os.environ.get("DATABASE_URL"):
-        return open_postgres(address)
-    data_dir().mkdir(parents=True, exist_ok=True)
-    engine = create_engine(f"sqlite:///{data_dir() / 'wardrobe.db'}")
-    Base.metadata.create_all(engine)
+    engine = open_database()
+    with engine.begin() as connection:
+        if connection.dialect.name == "postgresql":
+            # During a deploy, two copies of the app can start at once.
+            connection.execute(select(func.pg_advisory_xact_lock(1)))
+        update_tables(connection)
     return engine
 
 
+def open_database() -> Engine:
+    if address := os.environ.get("DATABASE_URL"):
+        return open_postgres(address)
+    data_dir().mkdir(parents=True, exist_ok=True)
+    return create_engine(f"sqlite:///{data_dir() / 'wardrobe.db'}")
+
+
 def open_postgres(address: str) -> Engine:
-    engine = create_engine(
+    return create_engine(
         make_url(address).set(drivername="postgresql+psycopg"),
         # Neon closes its connections when it goes to sleep, so each one is
         # checked before it is used.
@@ -37,11 +54,22 @@ def open_postgres(address: str) -> Engine:
         # Neon's pooled address does not keep prepared statements.
         connect_args={"prepare_threshold": None, "connect_timeout": 15},
     )
-    with engine.begin() as connection:
-        # During a deploy, two copies of the app can start at once.
-        connection.execute(select(func.pg_advisory_xact_lock(1)))
-        Base.metadata.create_all(connection)
-    return engine
+
+
+def update_tables(connection: Connection) -> None:
+    """Bring the tables up to date with this version of the app."""
+    # Only needed once, so it does not slow down the rest of the app.
+    from alembic import command
+    from alembic.config import Config
+
+    config = Config()
+    config.set_main_option("script_location", str(MIGRATIONS))
+    config.attributes["connection"] = connection
+    tables = inspect(connection).get_table_names()
+    if "items" in tables and "alembic_version" not in tables:
+        # These tables were made before the app kept track of its migrations.
+        command.stamp(config, FIRST_MIGRATION)
+    command.upgrade(config, "head")
 
 
 def database_session() -> Iterator[Session]:

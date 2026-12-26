@@ -151,7 +151,7 @@ def test_outfit_arrives_by_email_and_on_the_phone(
     assert email["subject"] == message["title"] == "Today: red shirt and red jeans"
     assert message["image"] in email["htmlContent"]
     picture = Image.open(io.BytesIO(clock.pictures[message["image"]]))
-    assert picture.size == (800, 1000)
+    assert picture.size == (900, 900)
 
 
 def test_reminder_is_sent_once_a_day(client, mailbox) -> None:

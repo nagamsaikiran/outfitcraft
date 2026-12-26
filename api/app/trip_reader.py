@@ -11,13 +11,39 @@ from app.models import Activity
 MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
 
+class StopAnswer(BaseModel):
+    city: str
+    first_day: date | None = None
+
+
 class TripAnswers(BaseModel):
     """What the sentence says. Anything it leaves out stays empty."""
 
-    city: str | None = None
-    first_day: date | None = None
+    stops: list[StopAnswer] = []
     last_day: date | None = None
     activities: list[Activity] = []
+
+
+DAY = {"type": ["string", "null"], "description": "A date such as 2027-01-31"}
+ANSWERS = {
+    "type": "object",
+    "properties": {
+        "stops": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"city": {"type": "string"}, "first_day": DAY},
+                "required": ["city", "first_day"],
+            },
+        },
+        "last_day": DAY,
+        "activities": {
+            "type": "array",
+            "items": {"type": "string", "enum": [str(a) for a in Activity]},
+        },
+    },
+    "required": ["stops", "last_day", "activities"],
+}
 
 
 def read_trip(sentence: str, today: date) -> TripAnswers:
@@ -30,14 +56,19 @@ def read_trip(sentence: str, today: date) -> TripAnswers:
                     "content": (
                         "Extract travel plans from the user's message as JSON. "
                         f"Today is {today:%A, %Y-%m-%d}, and the trip is in the "
-                        "future. Use null for anything the message does not say."
+                        "future. List the stops in the order of the trip, each with "
+                        "its city, spelled correctly, and the day of arrival. A "
+                        "place that is visited twice is listed twice. Leave out the "
+                        "home the trip starts from and returns to: last_day is the "
+                        "day of the return. For a state or a park, use its name as "
+                        "the city. Use null for anything the message does not say."
                     ),
                 },
                 {"role": "user", "content": sentence},
             ],
             "response_format": {
                 "type": "json_schema",
-                "json_schema": TripAnswers.model_json_schema(),
+                "json_schema": ANSWERS,
             },
         },
     )

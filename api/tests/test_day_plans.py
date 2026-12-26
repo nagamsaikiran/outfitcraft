@@ -5,16 +5,15 @@ from fastapi.testclient import TestClient
 
 from app import day_plans
 from app.weather import Weather, WeatherUnavailable
-from tests.conftest import clothing_photo
+from tests.conftest import add_item
 
 MONDAY, TUESDAY, WEDNESDAY = "2026-12-28", "2026-12-29", "2026-12-30"
 
 
 def add(client: TestClient, category: str, *occasions: str) -> dict:
-    photo = {"photo": ("photo.jpg", clothing_photo())}
-    item = client.post("/api/items", files=photo).json()
-    item |= {"category": category, "occasions": occasions or ["casual", "office"]}
-    return client.put(f"/api/items/{item['id']}", json=item).json()
+    return add_item(
+        client, category=category, occasions=occasions or ["casual", "office"]
+    )
 
 
 def look_at(client: TestClient, day: str, today: str = MONDAY) -> dict:
@@ -30,6 +29,10 @@ def change(client: TestClient, method: str, path: str, **body: object) -> dict:
 
 def ids(outfit: dict) -> list[str]:
     return [piece["item"]["id"] for piece in outfit["pieces"]]
+
+
+def slots(outfit: dict) -> list[str]:
+    return [piece["slot"] for piece in outfit["pieces"]]
 
 
 @pytest.fixture
@@ -237,3 +240,64 @@ def test_a_dress_can_replace_a_top_and_bottom(client) -> None:
 
     assert [piece["slot"] for piece in outfit["pieces"]] == ["dress", "shoes"]
     assert outfit["missing"] == []
+
+
+def test_a_day_can_ignore_the_weather(client, monkeypatch) -> None:
+    cold = Weather(low=1, high=4, rain=0, snow=0)
+    monkeypatch.setattr(day_plans, "forecast", lambda *_: {date(2026, 12, 29): cold})
+    place = {"place": "Austin", "latitude": 30.27, "longitude": -97.74}
+    preferences = client.get("/api/preferences").json() | place
+    client.put("/api/preferences", json=preferences)
+    add(client, "jacket")
+
+    assert "jacket" in slots(look_at(client, TUESDAY))
+    outfit = change(client, "PUT", f"{TUESDAY}/for-weather", for_weather=False)
+    assert "jacket" not in slots(outfit)
+    assert "A coat for outdoors" in outfit["also"]
+
+    client.put("/api/preferences", json=preferences | {"for_weather": False})
+    assert not look_at(client, WEDNESDAY)["for_weather"]
+    outfit = change(client, "PUT", f"{TUESDAY}/for-weather", for_weather=True)
+    assert "jacket" in slots(outfit)
+
+
+def test_a_jacket_for_the_weather_is_kept_out_of_the_look(client, monkeypatch) -> None:
+    cold = Weather(low=8, high=12, rain=0, snow=0)
+    monkeypatch.setattr(day_plans, "forecast", lambda *_: {date(2026, 12, 29): cold})
+    place = {"place": "Austin", "latitude": 30.27, "longitude": -97.74}
+    client.put("/api/preferences", json=client.get("/api/preferences").json() | place)
+    jacket = add(client, "jacket")
+
+    def jacket_in(outfit: dict) -> list[bool]:
+        return [p["outside"] for p in outfit["pieces"] if p["slot"] == "jacket"]
+
+    suggested = look_at(client, TUESDAY, today=TUESDAY)
+    assert jacket_in(suggested) == [True]
+
+    without = change(client, "DELETE", f"{TUESDAY}/jacket")
+    assert jacket_in(without) == []
+    assert not any("jacket" in reason for reason in without["reasons"])
+
+    added = change(client, "PUT", f"{TUESDAY}/swap", item_id=jacket["id"])
+    assert jacket_in(added) == [False]
+    assert jacket_in(look_at(client, TUESDAY, today=TUESDAY)) == [False]
+
+    look = [p["item"]["id"] for p in suggested["pieces"] if not p["outside"]]
+    again = change(client, "PUT", f"{TUESDAY}/look", item_ids=look)
+    assert jacket_in(again) == [True]
+
+    another = change(client, "POST", f"{TUESDAY}/another")
+    assert jacket_in(another) == [True]
+
+
+def test_a_jacket_can_be_added_on_a_mild_day(client) -> None:
+    jacket = add(client, "jacket")
+    assert "jacket" not in slots(look_at(client, TUESDAY, today=TUESDAY))
+    options = client.get(f"/api/weeks/{TUESDAY}/{TUESDAY}/options/jacket").json()
+    assert [option["item"]["id"] for option in options] == [jacket["id"]]
+
+    outfit = change(client, "PUT", f"{TUESDAY}/swap", item_id=jacket["id"])
+
+    piece = next(p for p in outfit["pieces"] if p["slot"] == "jacket")
+    assert not piece["outside"]
+    assert not piece["carry"]

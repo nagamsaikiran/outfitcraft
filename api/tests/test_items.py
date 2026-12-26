@@ -5,15 +5,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.main import app
-from tests.conftest import clothing_photo
-
-
-def add_item(client: TestClient, **photo) -> dict:
-    response = client.post(
-        "/api/items", files={"photo": ("shirt.jpg", clothing_photo(**photo))}
-    )
-    assert response.status_code == 201
-    return response.json()
+from tests.conftest import add_item
 
 
 def test_uploaded_photo_becomes_an_item_with_its_color(sign_in) -> None:
@@ -48,6 +40,7 @@ def test_details_are_saved(sign_in) -> None:
         "name": "Red check shirt",
         "category": "shirt",
         "color": "orange",
+        "details": ["hood"],
         "occasions": ["casual", "office"],
         "warmth": "medium",
         "fit": "loose",
@@ -70,15 +63,6 @@ def test_unknown_category_is_refused(sign_in) -> None:
     )
 
     assert response.status_code == 422
-
-
-def test_file_that_is_not_a_photo_is_refused(sign_in) -> None:
-    client = sign_in("sam")
-
-    response = client.post("/api/items", files={"photo": ("notes.jpg", b"not a photo")})
-
-    assert response.status_code == 422
-    assert client.get("/api/items").json() == []
 
 
 def test_deleting_an_item_removes_its_photos(sign_in, tmp_path) -> None:

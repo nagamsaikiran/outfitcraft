@@ -1,31 +1,30 @@
 import io
-from collections.abc import Callable
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 from sqlalchemy import select
 
 from app import cloudflare
 from app.auth import CurrentUserId
-from app.colors import PALETTE, main_color
-from app.cutout import (
-    UnreadablePhoto,
-    clothing_box,
-    crop_around,
-    cut_out,
-    find_clothing,
-    open_photo,
-    to_webp,
+from app.colors import PALETTE
+from app.cutout import to_webp
+from app.folding import fold
+from app.models import (
+    Category,
+    Detail,
+    Fit,
+    Item,
+    Occasion,
+    Pattern,
+    PhotoProblem,
+    TryOn,
+    Warmth,
 )
-from app.models import Category, Fit, Item, Occasion, Pattern, Warmth
-from app.photo_reader import read_details
+from app.photo_queue import queue
 from app.photos import PhotoKind, Photos
 from app.storage import DatabaseSession
-from app.studio import match_color, redraw
-
-MAX_UPLOAD_BYTES = 15_000_000
 
 Color = Literal[tuple(PALETTE)]
 
@@ -41,6 +40,8 @@ class ItemDetails(BaseModel):
     category: Category | None
     color: Color
     pattern: Pattern = Pattern.PLAIN
+    # Empty when nobody has looked for them yet.
+    details: list[Detail] | None = None
     occasions: list[Occasion]
     warmth: Warmth
     fit: Fit
@@ -52,6 +53,9 @@ class ItemView(ItemDetails):
     id: str
     in_laundry: bool
     has_redrawn: bool
+    picture_due: bool
+    needs_check: bool
+    photo_problem: PhotoProblem | None
     photo_version: int = Field(exclude=True)
 
     @computed_field
@@ -59,14 +63,12 @@ class ItemView(ItemDetails):
     def photo_url(self) -> str:
         return f"/api/items/{self.id}/photos/{self.photo}?v={self.photo_version}"
 
-
-def clothing_finder() -> Callable[[Image.Image], Image.Image]:
-    return find_clothing
-
-
-ClothingFinder = Annotated[
-    Callable[[Image.Image], Image.Image], Depends(clothing_finder)
-]
+    @computed_field
+    @property
+    def folded_url(self) -> str:
+        """The picture for an outfit, with a new address whenever it changes."""
+        version = f"{self.photo}-{self.category}-{self.photo_version}"
+        return f"/api/items/{self.id}/folded?v={version}"
 
 
 def own_item(item_id: str, user_id: CurrentUserId, session: DatabaseSession) -> Item:
@@ -87,54 +89,6 @@ def list_items(user_id: CurrentUserId, session: DatabaseSession) -> list[ItemVie
     return [ItemView.model_validate(item) for item in items]
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
-def add_item(
-    photo: UploadFile,
-    user_id: CurrentUserId,
-    session: DatabaseSession,
-    photos: Photos,
-    find: ClothingFinder,
-) -> ItemView:
-    content = photo.file.read(MAX_UPLOAD_BYTES + 1)
-    if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(
-            status.HTTP_413_CONTENT_TOO_LARGE, "This photo is too large."
-        )
-    try:
-        original = open_photo(content)
-    except UnreadablePhoto as error:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)
-        ) from error
-
-    mask = find(original)
-    cutout = cut_out(original, mask)
-    box = clothing_box(mask)
-    item = Item(owner_id=user_id, color=main_color(cutout), clothing_box=box)
-    _fill_in(item, crop_around(box, original))
-    session.add(item)
-    session.flush()
-    photos.save(item.id, "original", to_webp(original))
-    photos.save(item.id, "cutout", to_webp(cutout))
-    session.commit()
-    return ItemView.model_validate(item)
-
-
-def _fill_in(item: Item, photo: Image.Image) -> None:
-    """Describe the item from its photo. Its owner can do it if this fails."""
-    if not cloudflare.is_set_up():
-        return
-    try:
-        details = read_details(photo)
-    except cloudflare.ModelUnavailable:
-        return
-    item.category = details.category
-    item.occasions = details.occasions
-    item.warmth = details.warmth
-    item.pattern = details.pattern
-    item.color = details.color or item.color
-
-
 @router.get("/{item_id}")
 def get_item(item: OwnItem) -> ItemView:
     return ItemView.model_validate(item)
@@ -149,17 +103,28 @@ def update_item(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "This item has no shop-style picture yet.",
         )
-    for field, value in details.model_dump(mode="json").items():
+    changes = {
+        field: value
+        for field, value in details.model_dump(mode="json").items()
+        if value != getattr(item, field)
+    }
+    if item.details is None and changes.keys() & {"category", "color", "pattern"}:
+        # From now on, these come from the owner and not from the photo.
+        changes.setdefault("details", [])
+    is_new = item.category is None and details.category is not None
+    for field, value in changes.items():
         setattr(item, field, value)
+    item.needs_check = False
+    if is_new and cloudflare.is_set_up():
+        _ask_for_picture(item)
     session.commit()
+    queue.wake()
     return ItemView.model_validate(item)
 
 
-@router.post("/{item_id}/redraw")
-def redraw_item(
-    item: OwnItem, session: DatabaseSession, photos: Photos, find: ClothingFinder
-) -> ItemView:
-    """Make a new shop-style picture from the original photo."""
+@router.post("/{item_id}/redraw", status_code=status.HTTP_202_ACCEPTED)
+def redraw_item(item: OwnItem, session: DatabaseSession) -> ItemView:
+    """Ask for a new shop-style picture, made from the original photo."""
     if not cloudflare.is_set_up():
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -169,31 +134,24 @@ def redraw_item(
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Choose a type for this item first."
         )
-
-    original = Image.open(io.BytesIO(photos.read(item.id, "original"))).convert("RGB")
-    try:
-        picture = redraw(crop_around(item.clothing_box, original), item.category)
-    except cloudflare.ModelUnavailable as error:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "The picture could not be made. Today's free pictures may be used up.",
-        ) from error
-    redrawn = match_color(
-        cut_out(picture, find(picture)),
-        Image.open(io.BytesIO(photos.read(item.id, "cutout"))).convert("RGBA"),
-        item.color,
-    )
-    photos.save(item.id, "redrawn", to_webp(redrawn))
-    item.photo = "redrawn"
-    item.has_redrawn = True
-    item.photo_version += 1
+    _ask_for_picture(item)
     session.commit()
+    queue.wake()
     return ItemView.model_validate(item)
+
+
+def _ask_for_picture(item: Item) -> None:
+    item.picture_due = True
+    item.picture_attempts = 0
 
 
 @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_item(item: OwnItem, session: DatabaseSession, photos: Photos) -> None:
-    photos.delete([item.id])
+    looks = session.scalars(select(TryOn).where(TryOn.owner_id == item.owner_id))
+    unused = [look for look in looks if item.id in look.item_ids]
+    photos.delete([item.id, *(look.id for look in unused)])
+    for look in unused:
+        session.delete(look)
     session.delete(item)
     session.commit()
 
@@ -206,4 +164,15 @@ def get_photo(kind: PhotoKind, item: OwnItem, photos: Photos) -> Response:
         photos.read(item.id, kind),
         media_type="image/webp",
         headers={"Cache-Control": "private, max-age=86400"},
+    )
+
+
+@router.get("/{item_id}/folded")
+def get_folded(item: OwnItem, photos: Photos) -> Response:
+    """Return the picture of an item as it lies in an outfit."""
+    photo = Image.open(io.BytesIO(photos.read(item.id, item.photo)))
+    return Response(
+        to_webp(fold(photo, item.category)),
+        media_type="image/webp",
+        headers={"Cache-Control": "private, max-age=31536000, immutable"},
     )

@@ -66,7 +66,7 @@ def email_page(
                 f'<a href="{escape(button[1])}"><img src="{escape(address)}" '
                 f'alt="{escape(description)}" width="{WIDTH - 72}" style="display:'
                 "block;width:100%;height:auto;border:0;border-radius:10px;"
-                'background:#ebe8e2;color:#66625b"></a>',
+                'background:#ececeb;color:#66625b"></a>',
                 "24px 36px 0",
             )
         )

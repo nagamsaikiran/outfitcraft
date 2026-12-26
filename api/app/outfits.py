@@ -64,6 +64,10 @@ class Day:
     date: date
     occasion: Occasion
     weather: Weather | None = None
+    # False when only the looks matter.
+    for_weather: bool = True
+    # True when the owner chose the jacket as part of the look.
+    jacket_in_look: bool = False
     folds_sleeves: bool = False
     # Looks that should not be suggested, by the ids of their clothes.
     blocked: frozenset[tuple[str, ...]] = frozenset()
@@ -76,7 +80,8 @@ class Day:
 
     @property
     def conditions(self) -> Weather:
-        return self.weather or MILD_DAY
+        """The weather to dress for."""
+        return (self.weather if self.for_weather else None) or MILD_DAY
 
 
 Outfit = dict[Slot, Item]
@@ -124,6 +129,14 @@ def suggest(items: Sequence[Item], day: Day) -> Outfit:
     return outfit
 
 
+def add_weather_jacket(outfit: Outfit, items: Sequence[Item], day: Day) -> Outfit:
+    """Complete a chosen look with a jacket for outside, if the day needs one."""
+    if needs_jacket(day.conditions):
+        if choices := rank(items, Slot.JACKET, outfit, day):
+            return outfit | {Slot.JACKET: choices[0]}
+    return outfit
+
+
 def swap(outfit: Outfit, item: Item, items: Sequence[Item], day: Day) -> Outfit:
     """Put an item into an outfit. A dress and separates replace each other."""
     slot = slot_of(item)
@@ -165,7 +178,7 @@ def _extra_slots(weather: Weather) -> list[Slot]:
     slots = [Slot.SHOES, Slot.ACCESSORY]
     if weather.low < SWEATER_BELOW:
         slots.append(Slot.SWEATER)
-    if weather.low < JACKET_BELOW or weather.is_wet or weather.is_snowy:
+    if needs_jacket(weather):
         slots.append(Slot.JACKET)
     return slots
 
@@ -191,7 +204,7 @@ def _look_score(look: Outfit, day: Day) -> float:
     return (
         _item_score(top, day)
         + _item_score(bottom, day)
-        + 2 * colors
+        + (2 if day.for_weather else 4) * colors
         + _variety(pieces, day)
         - UNSUITABLE_PENALTY * unsuitable
     )
@@ -200,7 +213,7 @@ def _look_score(look: Outfit, day: Day) -> float:
 def _item_score(item: Item, day: Day) -> float:
     weather = day.conditions
     wanted = 2 if weather.low < 5 else 1 if weather.low < 14 else 0
-    score = -abs(WARMTH_LEVELS[item.warmth] - wanted)
+    score = -abs(WARMTH_LEVELS[item.warmth] - wanted) if day.for_weather else 0
 
     if item.category == Category.BOOTS and not weather.is_snowy:
         score += 1 if weather.is_wet else -2
@@ -231,11 +244,21 @@ def _variety(items: Iterable[Item], day: Day) -> float:
     return hashlib.sha256(key.encode()).digest()[0] / 256
 
 
+def for_outside(slot: Slot, day: Day) -> bool:
+    """A jacket for the weather is only worn until its owner is inside."""
+    return slot == Slot.JACKET and not day.jacket_in_look
+
+
 def carries_jacket(outfit: Outfit, day: Day) -> bool:
-    return Slot.JACKET in outfit and day.conditions.high >= CARRY_JACKET_ABOVE
+    is_mild = day.conditions.high >= CARRY_JACKET_ABOVE
+    return Slot.JACKET in outfit and for_outside(Slot.JACKET, day) and is_mild
 
 
-def reasons(outfit: Outfit, day: Day) -> list[str]:
+def needs_jacket(weather: Weather) -> bool:
+    return weather.low < JACKET_BELOW or weather.is_wet or weather.is_snowy
+
+
+def reasons(outfit: Outfit, items: Sequence[Item], day: Day) -> list[str]:
     """Say why this outfit was chosen, and where the wardrobe fell short."""
     weather = day.conditions
     notes = []
@@ -256,7 +279,9 @@ def reasons(outfit: Outfit, day: Day) -> list[str]:
     if look_of(outfit) in day.blocked:
         notes.append("You have worn or skipped every other clean combination lately.")
 
-    if day.weather is None:
+    if not day.for_weather:
+        notes.append("This is chosen for its looks, not for the weather.")
+    elif day.weather is None or day.jacket_in_look:
         pass
     elif Slot.JACKET in outfit and weather.low >= JACKET_BELOW:
         notes.append("It is mild but wet, so take the jacket for the rain.")
@@ -266,7 +291,8 @@ def reasons(outfit: Outfit, day: Day) -> list[str]:
         notes.append("It stays cold, so there is a sweater under the outer layer.")
     elif Slot.JACKET in outfit:
         notes.append("It is cool enough for a jacket all day.")
-    if weather.low < JACKET_BELOW and Slot.JACKET not in outfit:
+    has_jacket = Slot.JACKET in outfit or _candidates(items, Slot.JACKET, day)
+    if weather.low < JACKET_BELOW and not has_jacket:
         notes.append("A jacket would help, but you have no clean one in your wardrobe.")
 
     main = [outfit[slot] for slot in (*LOOK_SLOTS, Slot.SHOES) if slot in outfit]
@@ -304,7 +330,8 @@ def styling(outfit: Outfit, day: Day) -> list[str]:
 
 def also_take(outfit: Outfit, day: Day) -> list[str]:
     """List the basics that are not photographed."""
-    weather = day.conditions
+    # Even an outfit chosen for its looks has to get through the real weather.
+    weather = day.weather or MILD_DAY
     is_cold = weather.low < SWEATER_BELOW
     main = outfit.get(Slot.DRESS)
     if main is None:
@@ -313,6 +340,8 @@ def also_take(outfit: Outfit, day: Day) -> list[str]:
         basics = ["Innerwear", "Blouse and petticoat", "Safety pins"]
     else:
         basics = ["Innerwear", *(["Warm tights"] if is_cold else [])]
+    if not day.for_weather and weather.low < JACKET_BELOW:
+        basics.append("A coat for outdoors" if is_cold else "A jacket for later")
     if weather.is_wet:
         basics.append("Umbrella")
     if weather.low < 3:

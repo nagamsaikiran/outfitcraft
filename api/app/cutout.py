@@ -1,10 +1,15 @@
-"""Turns a photo of clothing into a clean picture with no background."""
+"""Turns a photo of clothing into a clean picture with no background.
+
+One model finds what the photo is of. When that is a person, a second one finds
+the piece of clothing on them, and leaves out skin, hair and everything else.
+"""
 
 import hashlib
 import io
 import os
 import urllib.request
 from collections.abc import Sequence
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from threading import Lock
@@ -13,18 +18,44 @@ import numpy as np
 import onnxruntime
 from PIL import Image, ImageOps
 
+from app.models import Part
 from app.storage import data_dir
 
-# IS-Net from https://github.com/xuebinqin/DIS (Apache 2.0), in ONNX format.
-MODEL_URL = (
-    "https://github.com/danielgatis/rembg/releases/download/v0.0.0/"
-    "isnet-general-use.onnx"
+DOWNLOADS = "https://github.com/danielgatis/rembg/releases/download/v0.0.0"
+
+
+@dataclass(frozen=True)
+class Model:
+    """A model in ONNX format. It is made to work on smaller pictures.
+
+    That needs a fraction of the memory and time, and works about as well.
+    """
+
+    file: str
+    sha256: str
+    original_input: int
+    input: int
+
+
+# IS-Net from https://github.com/xuebinqin/DIS (Apache 2.0).
+SUBJECT_MODEL = Model(
+    file="isnet-general-use.onnx",
+    sha256="60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a",
+    original_input=1024,
+    input=768,
 )
-MODEL_SHA256 = "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a"
-# The model was made for the larger size. The smaller one needs a third of the
-# memory and half the time, and finds clothing about as well.
-ORIGINAL_INPUT = 1024
-MODEL_INPUT = 768
+# U2NET from https://github.com/levindabhi/cloth-segmentation (MIT).
+GARMENT_MODEL = Model(
+    file="u2net_cloth_seg.onnx",
+    sha256="6d2cbc27bfbdc989e1fd325656d65902ecc6a3ccbe94b2d3655ec114efcb128e",
+    original_input=768,
+    input=384,
+)
+
+# What the garment model calls each part of an outfit.
+GARMENT_NUMBERS = {Part.TOP: 1, Part.BOTTOM: 2, Part.ONE_PIECE: 3}
+# A smaller part is more likely to be a mistake.
+SMALLEST_GARMENT = 0.02
 
 MAX_PIXELS = 50_000_000
 ORIGINAL_SIZE = 1200
@@ -52,10 +83,10 @@ def open_photo(content: bytes) -> Image.Image:
 
 
 @cache
-def _model() -> onnxruntime.InferenceSession:
-    path = data_dir() / "models" / f"isnet-{MODEL_INPUT}.onnx"
+def _open(model: Model) -> onnxruntime.InferenceSession:
+    path = data_dir() / "models" / f"{Path(model.file).stem}-{model.input}.onnx"
     if not path.exists():
-        prepare_model(path)
+        prepare_model(model, path)
     # The weights stay in their file and are read from there when needed. The
     # last level of optimization would copy them all into memory.
     options = onnxruntime.SessionOptions()
@@ -71,29 +102,31 @@ def _model() -> onnxruntime.InferenceSession:
     )
 
 
-def prepare_model(path: Path) -> None:
-    """Download the model, and make it work on smaller pictures."""
+def prepare_model(source: Model, path: Path) -> None:
+    """Download a model, and make it work on smaller pictures."""
     import onnx
     from onnx import numpy_helper
 
-    with urllib.request.urlopen(MODEL_URL) as response:
+    with urllib.request.urlopen(f"{DOWNLOADS}/{source.file}") as response:
         content = response.read()
-    if hashlib.sha256(content).hexdigest() != MODEL_SHA256:
-        raise RuntimeError("The background removal model is corrupted.")
+    if hashlib.sha256(content).hexdigest() != source.sha256:
+        raise RuntimeError(f"The model {source.file} is corrupted.")
     graph = (model := onnx.load_from_string(content)).graph
 
     # The other outputs are only useful for training.
     del graph.output[1:]
     for picture in (graph.input[0], graph.output[0]):
         for side in picture.type.tensor_type.shape.dim[2:]:
-            side.dim_value = MODEL_INPUT
+            side.dim_value = source.input
     # Between its layers, the model enlarges to sizes that are written into it.
     made_by = {node.output[0]: node for node in graph.node}
     for resize in (node for node in graph.node if node.op_type == "Resize"):
         for name in made_by[resize.input[3]].input:
             if made_by[name].op_type == "Constant":
                 size = made_by[name].attribute[0].t
-                smaller = numpy_helper.to_array(size) * MODEL_INPUT // ORIGINAL_INPUT
+                smaller = (
+                    numpy_helper.to_array(size) * source.input // source.original_input
+                )
                 size.CopyFrom(numpy_helper.from_array(smaller, size.name))
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -106,21 +139,43 @@ def prepare_model(path: Path) -> None:
 
 def find_clothing(photo: Image.Image) -> Image.Image:
     """Return a mask of the photo: white on the clothing, black elsewhere."""
-    resized = photo.resize((MODEL_INPUT, MODEL_INPUT), Image.Resampling.LANCZOS)
-    pixels = np.asarray(resized, dtype=np.float32) / 255 - 0.5
-    with _model_lock:
-        model = _model()
-        [masks] = model.run(
-            None, {model.get_inputs()[0].name: pixels.transpose(2, 0, 1)[None]}
-        )
-    mask = masks[0, 0]
+    mask = _run(SUBJECT_MODEL, photo, average=0.5, spread=1)[0]
     spread = max(float(np.ptp(mask)), 1e-6)
     confidence = (mask - mask.min()) / spread
     # Drop faint guesses, such as shadows, and keep a soft edge.
     levels = np.clip((confidence - 0.25) / 0.5, 0, 1) * 255
-    return Image.fromarray(levels.astype(np.uint8)).resize(
-        photo.size, Image.Resampling.LANCZOS
+    return _to_mask(levels, photo.size)
+
+
+def find_garments(photo: Image.Image) -> dict[Part, Image.Image]:
+    """Return a mask for each piece of clothing that someone is wearing."""
+    scores = _run(
+        GARMENT_MODEL,
+        photo,
+        average=np.array([0.485, 0.456, 0.406]),
+        spread=np.array([0.229, 0.224, 0.225]),
     )
+    kinds = scores.argmax(axis=0)
+    return {
+        part: _to_mask((kinds == number) * 255, photo.size)
+        for part, number in GARMENT_NUMBERS.items()
+        if (kinds == number).mean() >= SMALLEST_GARMENT
+    }
+
+
+def _run(model: Model, photo: Image.Image, average, spread) -> np.ndarray:
+    resized = photo.resize((model.input, model.input), Image.Resampling.LANCZOS)
+    pixels = (np.asarray(resized, dtype=np.float32) / 255 - average) / spread
+    pixels = pixels.astype(np.float32).transpose(2, 0, 1)[None]
+    with _model_lock:
+        session = _open(model)
+        [result] = session.run(None, {session.get_inputs()[0].name: pixels})
+    return result[0]
+
+
+def _to_mask(levels: np.ndarray, size: tuple[int, int]) -> Image.Image:
+    mask = Image.fromarray(levels.astype(np.uint8))
+    return mask.resize(size, Image.Resampling.LANCZOS)
 
 
 def cut_out(photo: Image.Image, mask: Image.Image) -> Image.Image:
@@ -168,4 +223,5 @@ def to_webp(picture: Image.Image) -> bytes:
 
 
 if __name__ == "__main__":
-    _model()
+    for model in (SUBJECT_MODEL, GARMENT_MODEL):
+        _open(model)

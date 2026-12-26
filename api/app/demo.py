@@ -8,16 +8,21 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
+from PIL import Image
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.cutout import to_webp
 from app.day_plans import OutfitView, Week, suggest_another
+from app.folding import fold
 from app.items import ItemView
 from app.models import Base, Category, Item, Occasion, Preferences, Warmth
 from app.outfits import look_of
 from app.weather import Weather
 
-DEMO_FILE = Path(__file__).parents[2] / "web" / "src" / "lib" / "demo-outfits.json"
+WEB = Path(__file__).parents[2] / "web"
+DEMO_FILE = WEB / "src" / "lib" / "demo-outfits.json"
+PICTURES = WEB / "public" / "demo"
 
 OWNER = "demo"
 MONDAY = date(2027, 1, 4)
@@ -105,7 +110,10 @@ def _outfit(view: OutfitView) -> dict:
 
 def _item(item: Item) -> dict:
     view = ItemView.model_validate(item).model_dump(mode="json")
-    return view | {"photo_url": f"/demo/{item.id}.webp"}
+    return view | {
+        "photo_url": f"/demo/{item.id}.webp",
+        "folded_url": f"/demo/{item.id}-folded.webp",
+    }
 
 
 def build() -> str:
@@ -124,5 +132,12 @@ def build() -> str:
     return json.dumps(demo, indent=1) + "\n"
 
 
+def fold_pictures() -> None:
+    for id, _, category, *_ in CLOTHES:
+        folded = fold(Image.open(PICTURES / f"{id}.webp"), category)
+        (PICTURES / f"{id}-folded.webp").write_bytes(to_webp(folded))
+
+
 if __name__ == "__main__":
+    fold_pictures()
     DEMO_FILE.write_text(build(), encoding="utf-8", newline="\n")

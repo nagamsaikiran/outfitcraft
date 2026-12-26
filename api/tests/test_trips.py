@@ -27,15 +27,23 @@ def client(sign_in, monkeypatch) -> TestClient:
     return client
 
 
+def stop(place: str, day: int, latitude: float = 25.77) -> dict:
+    """Arrive at a place some days after the trip starts."""
+    return {
+        "place": place,
+        "latitude": latitude,
+        "longitude": -80.19,
+        "first_day": (SUNDAY + timedelta(days=day)).isoformat(),
+    }
+
+
 def plan_trip(client: TestClient, days: int = 5, **details: object) -> dict:
     trip = {
-        "place": "Miami, Florida, United States",
-        "latitude": 25.77,
-        "longitude": -80.19,
-        "first_day": SUNDAY.isoformat(),
+        "stops": [stop("Miami, Florida, United States", 0)],
         "last_day": (SUNDAY + timedelta(days=days - 1)).isoformat(),
         "activities": [],
         "has_laundry": False,
+        "for_weather": True,
     }
     answer = client.post("/api/trips", json=trip | details)
     assert answer.status_code == 201
@@ -84,6 +92,61 @@ def test_days_past_the_forecast_use_last_year(client) -> None:
     assert [day["weather_is_estimate"] for day in days] == [False] + [True] * 4
     assert days[0]["weather"]["high"] == 27
     assert days[1]["weather"]["high"] == 3
+
+
+def test_each_stop_has_its_own_weather(client, monkeypatch) -> None:
+    def weather_at(latitude: float, _: float) -> dict[date, Weather]:
+        weather = WARM if latitude == 34 else COLD
+        return {SUNDAY + timedelta(days=n): weather for n in range(9)}
+
+    monkeypatch.setattr(trips, "forecast", weather_at)
+    stops = [
+        stop("Los Angeles", 0, latitude=34),
+        stop("Moab", 2, latitude=39),
+        stop("Los Angeles", 4, latitude=34),
+    ]
+    trip = plan_trip(client, stops=stops)
+
+    assert [(day["place"], day["weather"]["high"]) for day in trip["days"]] == [
+        ("Los Angeles", 27),
+        ("Los Angeles", 27),
+        ("Moab", 3),
+        ("Moab", 3),
+        ("Los Angeles", 27),
+    ]
+    assert {"Sunscreen", "Gloves and a scarf"} <= set(things(trip))
+
+
+def test_stops_must_follow_each_other(client) -> None:
+    trip = plan_trip(client)
+
+    for days in ([0, 0], [2, 1], [0, 9]):
+        stops = [stop("Moab", day) for day in days]
+        answer = client.post("/api/trips", json=trip | {"stops": stops})
+        assert answer.status_code == 422
+
+
+def test_a_changed_route_keeps_what_is_packed(client) -> None:
+    trip = plan_trip(client)
+    url = f"/api/trips/{trip['id']}"
+    client.put(url, json={"occasions": {}, "packed": ["Comb"]})
+
+    stops = [*trip["stops"], stop("Moab", 3)]
+    client.put(f"{url}/details", json=trip | {"stops": stops})
+
+    changed = client.get(url).json()
+    assert [day["place"] for day in changed["days"]][-2:] == ["Moab", "Moab"]
+    assert changed["packed"] == ["Comb"]
+
+
+def test_a_trip_can_ignore_the_weather(client) -> None:
+    add(client, "jacket")
+
+    for for_weather in (True, False):
+        trip = plan_trip(client, for_weather=for_weather)
+        worn = {piece["slot"] for day in trip["days"] for piece in day["pieces"]}
+        assert ("jacket" in worn) == for_weather
+        assert ("A warm coat" in things(trip)) != for_weather
 
 
 def test_trip_works_without_any_weather(client, monkeypatch) -> None:
@@ -135,7 +198,11 @@ def test_people_only_see_their_own_trips(client, sign_in) -> None:
 @pytest.fixture
 def model(monkeypatch) -> dict:
     """Stands in for the language model. Its answer can be changed."""
-    model = {"answer": {"city": "Miami", "first_day": "2027-01-10", "last_day": None}}
+    stops = [
+        {"city": "Los Angeles", "first_day": "2027-01-10"},
+        {"city": "Utah", "first_day": None},
+    ]
+    model = {"answer": {"stops": stops, "last_day": None, "activities": []}}
 
     def post(url: str, **_: object) -> httpx2.Response:
         body = {"result": {"response": model["answer"]}}
@@ -148,19 +215,18 @@ def model(monkeypatch) -> dict:
 
 
 def test_sentence_becomes_answers(client, model) -> None:
-    sentence = {"text": "Miami from Jan 10", "today": "2026-12-24"}
+    sentence = {"text": "LA from Jan 10, then Utah", "today": "2026-12-24"}
 
     answers = client.post("/api/trips/read", json=sentence).json()
 
     assert answers == {
-        "city": "Miami",
-        "first_day": "2027-01-10",
+        "stops": model["answer"]["stops"],
         "last_day": None,
         "activities": [],
     }
 
 
-@pytest.mark.parametrize("answer", ["I like trips!", {"first_day": "soon"}, None])
+@pytest.mark.parametrize("answer", ["I like trips!", {"last_day": "soon"}, None])
 def test_nonsense_from_the_model_is_not_passed_on(client, model, answer) -> None:
     model["answer"] = answer
     sentence = {"text": "Somewhere nice", "today": "2026-12-24"}

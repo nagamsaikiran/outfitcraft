@@ -91,7 +91,9 @@ def test_repeats_with_a_reason_when_nothing_else_is_clean() -> None:
     outfit = suggest(items, today)
 
     assert outfit[Slot.TOP] is items[0]
-    assert any("every other clean combination" in r for r in reasons(outfit, today))
+    assert any(
+        "every other clean combination" in r for r in reasons(outfit, items, today)
+    )
 
 
 def test_a_shirt_worn_yesterday_gets_a_rest() -> None:
@@ -163,7 +165,7 @@ def test_says_which_office_clothes_are_missing() -> None:
     items = [clothes("shirt"), clothes("trousers"), clothes("shoes", "black", "casual")]
     office_day = day("office")
 
-    notes = reasons(suggest(items, office_day), office_day)
+    notes = reasons(suggest(items, office_day), items, office_day)
 
     assert any(note.startswith("You have no clean office shoes") for note in notes)
 
@@ -175,7 +177,7 @@ def test_a_dress_needs_no_top_or_bottom() -> None:
 
     assert outfit == {Slot.DRESS: dress, Slot.SHOES: shoes}
     assert look_of(outfit) == (dress.id,)
-    assert reasons(outfit, day()) == ["Red goes well with black."]
+    assert reasons(outfit, [], day()) == ["Red goes well with black."]
 
 
 def test_dresses_and_separates_take_turns() -> None:

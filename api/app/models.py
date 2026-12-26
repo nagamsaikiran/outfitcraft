@@ -67,6 +67,35 @@ class Base(DeclarativeBase):
     type_annotation_map = {datetime: UtcDateTime}
 
 
+class Detail(StrEnum):
+    """A part of a piece of clothing that its shop-style picture has to keep."""
+
+    HOOD = "hood"
+    COLLAR = "collar"
+    BUTTONS = "buttons"
+    ZIP = "zip"
+    CHEST_POCKET = "chest pocket"
+    FRONT_POCKETS = "front pockets"
+    DRAWSTRINGS = "drawstrings"
+    LOGO = "logo or print"
+    LONG_SLEEVES = "long sleeves"
+    SHORT_SLEEVES = "short sleeves"
+
+
+class Part(StrEnum):
+    """The clothes in one photo, from top to bottom."""
+
+    TOP = "top"
+    ONE_PIECE = "one piece"
+    BOTTOM = "bottom"
+    SHOES = "shoes"
+
+
+class PhotoProblem(StrEnum):
+    SCREENSHOT = "screenshot"
+    SMALL = "small"
+
+
 class Item(Base):
     """One piece of clothing. Category stays empty until its owner sets it."""
 
@@ -89,8 +118,84 @@ class Item(Base):
     has_redrawn: Mapped[bool] = mapped_column(default=False)
     # Where the clothing is in the original photo: left, top, right and bottom.
     clothing_box: Mapped[list[int]] = mapped_column(JSON, default=list)
+    # Whether someone wears it in the photo. Then only its cutout is used, because
+    # the photo shows more. Empty when the photo has not been read.
+    is_worn: Mapped[bool | None]
+    # Empty until the photo has been read or the owner has filled them in.
+    details: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
+    photo_problem: Mapped[str | None]
+    # True until the owner has looked at details that may be wrong.
+    needs_check: Mapped[bool] = mapped_column(default=False)
+    batch_id: Mapped[str | None] = mapped_column(index=True)
+    # Shop-style pictures are made one by one, whenever there is time.
+    picture_due: Mapped[bool] = mapped_column(default=False)
+    picture_attempts: Mapped[int] = mapped_column(default=0)
+    redrawn_at: Mapped[datetime | None]
+    busy_until: Mapped[datetime | None]
     wears_since_wash: Mapped[int] = mapped_column(default=0)
     in_laundry: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
+
+
+class Batch(Base):
+    """Photos that were added together."""
+
+    __tablename__ = "batches"
+
+    id: Mapped[str] = mapped_column(primary_key=True, default=lambda: str(uuid4()))
+    owner_id: Mapped[str] = mapped_column(index=True)
+    # The clothes to add from each photo.
+    parts: Mapped[list[str]] = mapped_column(JSON)
+    tell_by_email: Mapped[bool] = mapped_column(default=False)
+    tell_by_phone: Mapped[bool] = mapped_column(default=False)
+    photo_count: Mapped[int] = mapped_column(default=0)
+    # True once the browser has sent every photo.
+    is_complete: Mapped[bool] = mapped_column(default=False)
+    finished_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
+
+
+class Upload(Base):
+    """A photo that still has to be turned into clothes."""
+
+    __tablename__ = "uploads"
+
+    id: Mapped[str] = mapped_column(primary_key=True, default=lambda: str(uuid4()))
+    owner_id: Mapped[str] = mapped_column(index=True)
+    batch_id: Mapped[str] = mapped_column(index=True)
+    attempts: Mapped[int] = mapped_column(default=0)
+    # Set while the photo is being read, or until it is tried again.
+    busy_until: Mapped[datetime | None]
+    failure: Mapped[str] = mapped_column(default="")
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
+
+
+class BodyPhoto(Base):
+    """The photo of themselves that someone tries clothes on with."""
+
+    __tablename__ = "body_photos"
+
+    owner_id: Mapped[str] = mapped_column(primary_key=True)
+    # Changes with every new photo.
+    id: Mapped[str] = mapped_column(default=lambda: str(uuid4()))
+
+
+class TryOn(Base):
+    """A picture of someone in an outfit. It is kept, so it is only made once."""
+
+    __tablename__ = "try_ons"
+
+    id: Mapped[str] = mapped_column(primary_key=True, default=lambda: str(uuid4()))
+    owner_id: Mapped[str] = mapped_column(index=True)
+    # Sorted, so that the same outfit is not made twice.
+    item_ids: Mapped[list[str]] = mapped_column(JSON)
+    is_due: Mapped[bool] = mapped_column(default=True)
+    attempts: Mapped[int] = mapped_column(default=0)
+    busy_until: Mapped[datetime | None]
+    failure: Mapped[str] = mapped_column(default="")
+    # A count that changes with every new picture. Zero means there is none yet.
+    picture_version: Mapped[int] = mapped_column(default=0)
+    made_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
 
 
@@ -105,6 +210,11 @@ class DayPlan(Base):
     item_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     # True once the owner has swapped a piece, so the outfit is left alone.
     chosen: Mapped[bool] = mapped_column(default=False)
+    # Empty when the day follows the owner's preference.
+    for_weather: Mapped[bool | None]
+    # True when the owner added the jacket to the look. A jacket for the weather
+    # comes off inside, so pictures show it beside the outfit.
+    jacket_in_look: Mapped[bool] = mapped_column(default=False)
     rejected: Mapped[list[list[str]]] = mapped_column(JSON, default=list)
     worn: Mapped[bool] = mapped_column(default=False)
 
@@ -134,13 +244,13 @@ class Trip(Base):
 
     id: Mapped[str] = mapped_column(primary_key=True, default=lambda: str(uuid4()))
     owner_id: Mapped[str] = mapped_column(index=True)
-    place: Mapped[str]
-    latitude: Mapped[float]
-    longitude: Mapped[float]
+    # Places in the order of the trip, each with the day of arrival.
+    stops: Mapped[list[dict]] = mapped_column(JSON)
     first_day: Mapped[date]
     last_day: Mapped[date]
     activities: Mapped[list[str]] = mapped_column(JSON, default=list)
     has_laundry: Mapped[bool] = mapped_column(default=False)
+    for_weather: Mapped[bool] = mapped_column(default=True)
     # Days the owner has set an occasion for, by date.
     occasions: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)
     packed: Mapped[list[str]] = mapped_column(JSON, default=list)
@@ -157,6 +267,8 @@ class Preferences(Base):
     office_days: Mapped[list[int]] = mapped_column(JSON, default=lambda: [1, 2, 3])
     repeat_after_days: Mapped[int] = mapped_column(default=14)
     folds_sleeves: Mapped[bool] = mapped_column(default=True)
+    # False when outfits are chosen for their looks, whatever the weather.
+    for_weather: Mapped[bool] = mapped_column(default=True)
 
 
 class Reminder(Base):
@@ -182,6 +294,8 @@ class Device(Base):
     owner_id: Mapped[str] = mapped_column(index=True)
     p256dh: Mapped[str]
     auth: Mapped[str]
+    # False if it was only added to hear when photos are ready.
+    gets_outfits: Mapped[bool] = mapped_column(default=True)
 
 
 class Member(Base):

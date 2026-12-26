@@ -1,7 +1,9 @@
 """Plans outfits and a packing list for a trip."""
 
 from collections import Counter
+from dataclasses import dataclass
 from datetime import date, timedelta
+from itertools import pairwise
 from typing import Annotated, Self
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -20,6 +22,7 @@ from app.trip_reader import TripAnswers, read_trip
 from app.weather import Weather, WeatherUnavailable, a_year_earlier, forecast
 
 LONGEST_TRIP = 30
+MOST_STOPS = 12
 ONE_DAY = timedelta(days=1)
 
 # One of each is enough for a trip, as long as it suits the occasion.
@@ -28,21 +31,30 @@ PACKED_ONCE = (Slot.JACKET, Slot.SHOES, Slot.SWEATER)
 router = APIRouter(prefix="/api/trips", tags=["trips"])
 
 
-class TripDetails(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class Stop(BaseModel):
+    """A place on the way, from the day of arrival until the next stop."""
 
     place: str = Field(min_length=1, max_length=200)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     first_day: date
+
+
+class TripDetails(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    stops: list[Stop] = Field(min_length=1, max_length=MOST_STOPS)
     last_day: date
     activities: list[Activity]
     has_laundry: bool
+    for_weather: bool
 
     @model_validator(mode="after")
     def dates_are_in_order(self) -> Self:
-        days = (self.last_day - self.first_day).days + 1
-        if not 1 <= days <= LONGEST_TRIP:
+        arrivals = [stop.first_day for stop in self.stops]
+        if any(later <= earlier for earlier, later in pairwise(arrivals)):
+            raise ValueError("Each stop must start after the one before it.")
+        if not arrivals[-1] <= self.last_day < arrivals[0] + LONGEST_TRIP * ONE_DAY:
             raise ValueError("The last day must follow the first within 30 days.")
         return self
 
@@ -54,10 +66,12 @@ class TripSummary(TripDetails):
 class TripPiece(BaseModel):
     slot: Slot
     item: ItemView
+    outside: bool
 
 
 class TripDay(BaseModel):
     day: date
+    place: str
     occasion: Occasion
     weather: Weather | None
     weather_is_estimate: bool
@@ -86,6 +100,15 @@ class TripChanges(BaseModel):
     packed: list[str]
 
 
+@dataclass(frozen=True)
+class Stay:
+    """Where someone is on one day, and the weather there."""
+
+    place: str
+    weather: Weather | None
+    is_estimate: bool
+
+
 def own_trip(trip_id: str, user_id: CurrentUserId, session: DatabaseSession) -> Trip:
     trip = session.get(Trip, trip_id)
     if trip is None or trip.owner_id != user_id:
@@ -108,7 +131,8 @@ def list_trips(user_id: CurrentUserId, session: DatabaseSession) -> list[TripSum
 def add_trip(
     details: TripDetails, user_id: CurrentUserId, session: DatabaseSession
 ) -> TripSummary:
-    trip = Trip(owner_id=user_id, **details.model_dump())
+    trip = Trip(owner_id=user_id)
+    _fill_in(trip, details)
     session.add(trip)
     session.commit()
     return TripSummary.model_validate(trip)
@@ -155,15 +179,33 @@ def change_trip(
     return get_trip(trip, session)
 
 
+@router.put("/{trip_id}/details")
+def change_details(
+    details: TripDetails, trip: OwnTrip, session: DatabaseSession
+) -> TripSummary:
+    _fill_in(trip, details)
+    session.commit()
+    return TripSummary.model_validate(trip)
+
+
 @router.delete("/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_trip(trip: OwnTrip, session: DatabaseSession) -> None:
     session.delete(trip)
     session.commit()
 
 
+def _fill_in(trip: Trip, details: TripDetails) -> None:
+    trip.first_day = details.stops[0].first_day
+    trip.last_day = details.last_day
+    trip.stops = [stop.model_dump(mode="json") for stop in details.stops]
+    trip.activities = details.activities
+    trip.has_laundry = details.has_laundry
+    trip.for_weather = details.for_weather
+
+
 def _plan(trip: Trip, items: list[Item]) -> tuple[list[TripDay], list[Item]]:
     """Choose an outfit for each day, and list the clothes they need."""
-    forecasts, estimates = _weather(trip)
+    stays = _stays(trip)
     packed: dict[str, Item] = {}
     looks: set[tuple[str, ...]] = set()
     last_worn: dict[str, date] = {}
@@ -175,10 +217,12 @@ def _plan(trip: Trip, items: list[Item]) -> tuple[list[TripDay], list[Item]]:
         if trip.has_laundry and number % DAYS_BETWEEN_WASHES == 0:
             wears.clear()
         date_ = trip.first_day + number * ONE_DAY
+        stay = stays[date_]
         day = Day(
             date=date_,
             occasion=_occasion(trip, number, length),
-            weather=forecasts.get(date_) or estimates.get(date_),
+            weather=stay.weather,
+            for_weather=trip.for_weather,
             blocked=frozenset(looks),
             last_worn=dict(last_worn),
             # There is time to wash before leaving, but not always on the way.
@@ -193,21 +237,26 @@ def _plan(trip: Trip, items: list[Item]) -> tuple[list[TripDay], list[Item]]:
         wears.update(item.id for item in outfit.values())
         last_worn |= {item.id: date_ for item in outfit.values()}
         packed |= {item.id: item for item in outfit.values()}
-        days.append(_describe(day, outfit, estimated=date_ not in forecasts))
+        days.append(_describe(day, outfit, stay))
 
     order = list(Slot)
     clothes = sorted(packed.values(), key=lambda i: order.index(outfits.slot_of(i)))
     return days, clothes
 
 
-def _describe(day: Day, outfit: Outfit, estimated: bool) -> TripDay:
+def _describe(day: Day, outfit: Outfit, stay: Stay) -> TripDay:
     return TripDay(
         day=day.date,
+        place=stay.place,
         occasion=day.occasion,
         weather=day.weather,
-        weather_is_estimate=estimated and day.weather is not None,
+        weather_is_estimate=stay.is_estimate,
         pieces=[
-            TripPiece(slot=slot, item=ItemView.model_validate(outfit[slot]))
+            TripPiece(
+                slot=slot,
+                item=ItemView.model_validate(outfit[slot]),
+                outside=outfits.for_outside(slot, day),
+            )
             for slot in Slot
             if slot in outfit
         ],
@@ -240,17 +289,33 @@ def _occasion(trip: Trip, number: int, length: int) -> Occasion:
     return Occasion.CASUAL
 
 
-def _weather(trip: Trip) -> tuple[dict[date, Weather], dict[date, Weather]]:
+def _stays(trip: Trip) -> dict[date, Stay]:
+    stops = [Stop.model_validate(stop) for stop in trip.stops]
+    ends = [stop.first_day - ONE_DAY for stop in stops[1:]] + [trip.last_day]
+    stays = {}
+    for stop, end in zip(stops, ends, strict=True):
+        forecasts, estimates = _weather(stop, end)
+        for number in range((end - stop.first_day).days + 1):
+            day = stop.first_day + number * ONE_DAY
+            stays[day] = Stay(
+                place=stop.place,
+                weather=forecasts.get(day) or estimates.get(day),
+                is_estimate=day not in forecasts and day in estimates,
+            )
+    return stays
+
+
+def _weather(stop: Stop, end: date) -> tuple[dict[date, Weather], dict[date, Weather]]:
     """Return the forecast, and last year's weather for days it does not reach."""
     try:
-        forecasts = forecast(trip.latitude, trip.longitude)
+        forecasts = forecast(stop.latitude, stop.longitude)
     except WeatherUnavailable:
         forecasts = {}
-    if trip.last_day in forecasts:
+    if end in forecasts:
         return forecasts, {}
     try:
         return forecasts, a_year_earlier(
-            trip.latitude, trip.longitude, trip.first_day, trip.last_day
+            stop.latitude, stop.longitude, stop.first_day, end
         )
     except WeatherUnavailable:
         return forecasts, {}

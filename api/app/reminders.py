@@ -1,6 +1,5 @@
 """Sends each person their outfit of the day at the time they chose."""
 
-import os
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated
 from zoneinfo import ZoneInfo, available_timezones
@@ -11,7 +10,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from app import brevo, push, timer
-from app.auth import CurrentUserId, website
+from app.auth import CurrentUserId
 from app.board import draw_board
 from app.day_plans import OutfitView, Week
 from app.models import Device, Reminder
@@ -55,6 +54,7 @@ class DeviceKeys(BaseModel):
 class NewDevice(BaseModel):
     endpoint: str = Field(max_length=1000)
     keys: DeviceKeys
+    gets_outfits: bool = True
 
 
 def _load_reminder(user_id: str, session: Session) -> Reminder:
@@ -100,13 +100,29 @@ def add_device(
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "This browser is not supported."
         )
+    known = session.get(Device, device.endpoint)
+    is_already_on = known and known.owner_id == user_id and known.gets_outfits
     # A shared browser belongs to whoever turned notifications on last.
     session.merge(
-        Device(endpoint=device.endpoint, owner_id=user_id, **device.keys.model_dump())
+        Device(
+            endpoint=device.endpoint,
+            owner_id=user_id,
+            gets_outfits=device.gets_outfits or bool(is_already_on),
+            **device.keys.model_dump(),
+        )
     )
     _load_reminder(user_id, session)
     _schedule_or_refuse(session)
     session.commit()
+
+
+@router.get("/devices")
+def gets_outfits(
+    endpoint: str, user_id: CurrentUserId, session: DatabaseSession
+) -> bool:
+    """Say whether this browser shows the morning message."""
+    device = session.get(Device, endpoint)
+    return device is not None and device.owner_id == user_id and device.gets_outfits
 
 
 @router.delete("/devices", status_code=status.HTTP_204_NO_CONTENT)
@@ -162,7 +178,7 @@ def next_due(now: datetime, session: Session) -> datetime | None:
     wanted = select(Reminder).where(
         or_(
             Reminder.email != "",
-            Reminder.owner_id.in_(select(Device.owner_id)),
+            Reminder.owner_id.in_(select(Device.owner_id).where(Device.gets_outfits)),
         )
     )
     return min(
@@ -220,7 +236,7 @@ def _send(
 ) -> bool:
     """Send today's outfit everywhere it is wanted. True if anything arrived."""
     devices = session.scalars(
-        select(Device).where(Device.owner_id == reminder.owner_id)
+        select(Device).where(Device.owner_id == reminder.owner_id, Device.gets_outfits)
     ).all()
     if not devices and not reminder.email:
         return False
@@ -230,25 +246,15 @@ def _send(
     picture_url = _picture_url(outfit, photos)
     message = write_message(outfit, picture_url, reminder)
 
-    # Push services want a way to reach the sender of a notification.
-    sender = os.environ.get("EMAIL_FROM")
-    contact = f"mailto:{sender}" if sender else website()
-
-    arrived = False
-    for device in devices:
-        try:
-            push.notify(
-                device,
-                contact=contact,
-                title=message.title,
-                body=message.summary,
-                image=picture_url,
-            )
-            arrived = True
-        except push.DeviceGone:
-            session.delete(device)
-        except push.NotificationNotSent:
-            continue
+    arrived = push.notify_all(
+        devices,
+        session,
+        title=message.title,
+        body=message.summary,
+        image=picture_url,
+        address="/outfits",
+        tag="outfit-of-the-day",
+    )
     session.commit()
 
     if reminder.email:
@@ -264,8 +270,8 @@ def _picture_url(outfit: OutfitView, photos: PhotoStore) -> str:
     """Return an address for the outfit's picture, or nothing if there is none."""
     if not outfit.pieces or not timer.is_set_up():
         return ""
-    items = {piece.slot: piece.item for piece in outfit.pieces}
+    look = {p.slot: p.item for p in outfit.pieces if not p.outside}
     try:
-        return timer.keep_picture(draw_board(items, photos))
+        return timer.keep_picture(draw_board(look, photos))
     except (PhotosUnavailable, timer.TimerUnavailable):
         return ""

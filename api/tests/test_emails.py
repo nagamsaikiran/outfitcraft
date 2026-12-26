@@ -48,13 +48,16 @@ def test_morning_email_reads_well(monkeypatch) -> None:
         Slot.BOTTOM: ("Navy trousers", "trousers"),
     }
     pieces = [
-        Piece(slot=slot, item=_item(*item), carry=False, wash_first=False)
+        Piece(
+            slot=slot, item=_item(*item), outside=False, carry=False, wash_first=False
+        )
         for slot, item in clothes.items()
     ]
     outfit = OutfitView(
         day=date(2027, 1, 4),
         occasion="office",
         worn=False,
+        for_weather=True,
         place=None,
         weather=None,
         pieces=pieces,
@@ -89,5 +92,7 @@ def _item(name: str, category: str) -> ItemView:
         photo_version=1,
         in_laundry=False,
         has_redrawn=False,
+        picture_due=False,
+        needs_check=False,
     )
     return ItemView.model_validate(item)
